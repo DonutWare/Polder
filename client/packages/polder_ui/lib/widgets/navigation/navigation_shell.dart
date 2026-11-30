@@ -61,7 +61,7 @@ class NavigationShell extends ConsumerWidget {
       return Scaffold(
         extendBody: true,
         body: child,
-        bottomNavigationBar: !showNavigation
+        bottomNavigationBar: !showNavigation || items.length < 2
             ? null
             : SafeArea(
                 top: false,

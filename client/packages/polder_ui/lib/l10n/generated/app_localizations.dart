@@ -7757,7 +7757,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAppsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Choose per part of Polder whether it lives inside this app, opens its own app, or stays out of the way. Polder only sends notifications for the parts that are built in.'**
+  /// **'Choose per part of Polder whether it lives inside this app or stays out of the way. Polder only sends notifications for the parts that are built in.'**
   String get settingsAppsIntro;
 
   /// No description provided for @featureModeAutomatic.
@@ -7766,11 +7766,11 @@ abstract class AppLocalizations {
   /// **'Automatic'**
   String get featureModeAutomatic;
 
-  /// No description provided for @featureModeAutomaticOpens.
+  /// No description provided for @featureModeAutomaticHidden.
   ///
   /// In en, this message translates to:
-  /// **'Opens {app}, which is installed on this device'**
-  String featureModeAutomaticOpens(String app);
+  /// **'Hidden, because {app} is installed on this device'**
+  String featureModeAutomaticHidden(String app);
 
   /// No description provided for @featureModeAutomaticBuiltIn.
   ///
@@ -7790,18 +7790,6 @@ abstract class AppLocalizations {
   /// **'Shown inside Polder, with its notifications'**
   String get featureModeBuiltInHint;
 
-  /// No description provided for @featureModeOpenApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Open app'**
-  String get featureModeOpenApp;
-
-  /// No description provided for @featureModeOpenAppHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens {app}; Polder sends no notifications for it'**
-  String featureModeOpenAppHint(String app);
-
   /// No description provided for @featureModeHidden.
   ///
   /// In en, this message translates to:
@@ -7813,12 +7801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not shown in Polder, and no notifications'**
   String get featureModeHiddenHint;
-
-  /// No description provided for @companionAppUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'That app could not be opened'**
-  String get companionAppUnavailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

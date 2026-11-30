@@ -30,7 +30,10 @@ final class FinderLocation {
         reply(domains.first { $0.identifier == identifier }?.userEnabled)
       }
     case "connectedAccount":
-      reply(ProviderAccountStore.load()?.accountId)
+      NSFileProviderManager.getDomainsWithCompletionHandler { domains, _ in
+        let registered = domains.contains { $0.identifier == identifier }
+        reply(registered ? ProviderAccountStore.load()?.accountId : nil)
+      }
     case "connect":
       guard let arguments = call.arguments as? [String: String],
         let account = account(from: arguments),

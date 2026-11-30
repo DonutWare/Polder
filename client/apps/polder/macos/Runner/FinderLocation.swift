@@ -59,7 +59,10 @@ final class FinderLocation {
         reply(domains.first { $0.identifier == identifier }?.userEnabled)
       }
     case "connectedAccount":
-      reply(ProviderAccountStore.load()?.accountId)
+      NSFileProviderManager.getDomainsWithCompletionHandler { domains, _ in
+        let registered = domains.contains { $0.identifier == identifier }
+        reply(registered ? ProviderAccountStore.load()?.accountId : nil)
+      }
     case "handedOff":
       reply(DriveFinder.isConnected)
     case "connect":

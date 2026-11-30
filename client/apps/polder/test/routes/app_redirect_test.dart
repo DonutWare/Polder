@@ -90,7 +90,7 @@ void main() {
   group("feature modes", () {
     const calendarOnly = FeatureModes({
       PolderFeature.drive: FeatureMode.hidden,
-      PolderFeature.notes: FeatureMode.openApp,
+      PolderFeature.notes: FeatureMode.hidden,
       PolderFeature.calendar: FeatureMode.builtIn,
     });
     const nothing = FeatureModes({

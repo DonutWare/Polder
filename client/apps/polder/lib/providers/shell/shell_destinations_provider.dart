@@ -28,10 +28,9 @@ enum ShellDestination {
 final shellDestinationsProvider = Provider<List<ShellDestination>>((ref) {
   final modes = ref.watch(resolvedFeatureModesProvider);
   return [
-    if (modes.isVisible(PolderFeature.drive)) ShellDestination.files,
-    if (modes.isBuiltIn(PolderFeature.drive)) ShellDestination.shared,
-    if (modes.isVisible(PolderFeature.notes)) ShellDestination.notes,
-    if (modes.isVisible(PolderFeature.calendar)) ShellDestination.calendar,
+    if (modes.isBuiltIn(PolderFeature.drive)) ShellDestination.files,
+    if (modes.isBuiltIn(PolderFeature.notes)) ShellDestination.notes,
+    if (modes.isBuiltIn(PolderFeature.calendar)) ShellDestination.calendar,
   ];
 });
 
@@ -39,6 +38,7 @@ final stackedDestinationsProvider = Provider<List<ShellDestination>>((ref) {
   final platform = ref.watch(syncPlatformProvider);
   final drive = ref.watch(resolvedFeatureModesProvider).isBuiltIn(PolderFeature.drive);
   return [
+    if (drive) ShellDestination.shared,
     if (drive) ShellDestination.activity,
     if (drive && platform.supportsAutoUpload) ShellDestination.autoUpload,
     ShellDestination.groups,
@@ -47,11 +47,6 @@ final stackedDestinationsProvider = Provider<List<ShellDestination>>((ref) {
     if (drive && platform.supportsFolderSync) ShellDestination.sync,
     ShellDestination.settings,
   ];
-});
-
-final opensCompanionProvider = Provider.family<bool, ShellDestination>((ref, destination) {
-  final feature = destination.feature;
-  return feature != null && ref.watch(resolvedFeatureModesProvider)[feature] == FeatureMode.openApp;
 });
 
 final activityBadgeProvider = Provider<String?>((ref) {

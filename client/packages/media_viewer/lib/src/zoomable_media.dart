@@ -31,6 +31,8 @@ class _ZoomableMediaState extends State<ZoomableMedia> with SingleTickerProvider
   static const _dragZoomSensitivity = 200.0;
   static const _wheelZoomSensitivity = 300.0;
   static const _zoomDuration = Duration(milliseconds: 250);
+  static const _flingDuration = Duration(milliseconds: 600);
+  static const _minFlingVelocity = 1000.0;
 
   late final _animation = AnimationController(vsync: this, duration: _zoomDuration)..addListener(_onAnimationTick);
   _ZoomView _view = _ZoomView.identity;
@@ -96,7 +98,8 @@ class _ZoomableMediaState extends State<ZoomableMedia> with SingleTickerProvider
     _reportZoom();
   }
 
-  void _animateTo(_ZoomView view) {
+  void _animateTo(_ZoomView view, {Duration duration = _zoomDuration}) {
+    _animation.duration = duration;
     _animationStart = _view;
     _animationEnd = view;
     _animation.forward(from: 0);
@@ -141,6 +144,14 @@ class _ZoomableMediaState extends State<ZoomableMedia> with SingleTickerProvider
     _show(_clamp(scale, details.localFocalPoint - _gestureContentPoint * scale));
   }
 
+  void _onScaleEnd(ScaleEndDetails details) {
+    final velocity = details.velocity.pixelsPerSecond;
+    final speed = velocity.distance;
+    if (!_zoomed || details.pointerCount > 0 || speed < _minFlingVelocity) return;
+    final travel = velocity / speed * (speed - _minFlingVelocity) * (_flingDuration.inMilliseconds / 3000);
+    _animateTo(_clamp(_view.scale, _view.offset + travel), duration: _flingDuration);
+  }
+
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     GestureBinding.instance.pointerSignalResolver.register(event, (resolved) {
@@ -176,7 +187,8 @@ class _ZoomableMediaState extends State<ZoomableMedia> with SingleTickerProvider
               () => ScaleGestureRecognizer(debugOwner: this),
               (recognizer) => recognizer
                 ..onStart = _onScaleStart
-                ..onUpdate = _onScaleUpdate,
+                ..onUpdate = _onScaleUpdate
+                ..onEnd = _onScaleEnd,
             ),
           },
           child: ClipRect(

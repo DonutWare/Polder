@@ -23,7 +23,6 @@ import "package:polder_drive/screens/search/open_search.dart";
 import "package:polder_ui/polder_ui_config.dart";
 import "package:polder_ui/providers/app/navigation_history_provider.dart";
 import "package:polder_ui/providers/notifications/notification_providers.dart";
-import "package:polder_ui/screens/settings/standalone_settings_screen.dart";
 import "package:polder_ui/widgets/navigation/sidebar_account.dart";
 
 import "package:polder_drive_app/providers/drive_search_destinations.dart";
@@ -37,7 +36,7 @@ final List<Override> driveAppOverrides = [
       accountSettings: DriveAppRoutes.settings,
       upFrom: DriveAppRoutes.upFrom,
       isTopLevel: DriveAppRoutes.isTopLevel,
-      pageActions: [SearchButton(), SettingsButton(onlyOnPhone: true)],
+      pageActions: [SearchButton()],
       menuButton: AccountMenuButton(),
       openSearch: _openSearch,
     ),

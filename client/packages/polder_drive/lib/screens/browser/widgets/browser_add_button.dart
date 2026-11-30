@@ -52,12 +52,11 @@ class BrowserAddButton extends ConsumerWidget {
           ),
         ],
         [
-          if (ref.watch(driveHostProvider).openNote != null)
-            FabMenuItem(
-              icon: IconsaxPlusLinear.note_2,
-              label: context.localized.noteNewNote,
-              onPressed: () => _createNote(context, ref),
-            ),
+          FabMenuItem(
+            icon: IconsaxPlusLinear.note_2,
+            label: context.localized.noteNewNote,
+            onPressed: () => _createNote(context, ref),
+          ),
           for (final kind in NewDocumentKind.values)
             if (editor.extensionsFor(kind).isNotEmpty)
               FabMenuItem(
