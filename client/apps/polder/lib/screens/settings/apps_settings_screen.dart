@@ -89,15 +89,13 @@ extension on FeatureMode {
   String label(BuildContext context) => switch (this) {
     FeatureMode.automatic => context.localized.featureModeAutomatic,
     FeatureMode.builtIn => context.localized.featureModeBuiltIn,
-    FeatureMode.openApp => context.localized.featureModeOpenApp,
     FeatureMode.hidden => context.localized.featureModeHidden,
   };
 
   String hint(BuildContext context, PolderFeature feature, {required bool installed}) => switch (this) {
-    FeatureMode.automatic when installed => context.localized.featureModeAutomaticOpens(feature.appName),
+    FeatureMode.automatic when installed => context.localized.featureModeAutomaticHidden(feature.appName),
     FeatureMode.automatic => context.localized.featureModeAutomaticBuiltIn(feature.appName),
     FeatureMode.builtIn => context.localized.featureModeBuiltInHint,
-    FeatureMode.openApp => context.localized.featureModeOpenAppHint(feature.appName),
     FeatureMode.hidden => context.localized.featureModeHiddenHint,
   };
 }

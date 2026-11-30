@@ -13,7 +13,7 @@ enum PolderFeature {
   final CompanionApp companion;
 }
 
-enum FeatureMode { automatic, builtIn, openApp, hidden }
+enum FeatureMode { automatic, builtIn, hidden }
 
 class FeatureModes {
   const FeatureModes(this._modes);
@@ -42,14 +42,12 @@ class FeatureModes {
   FeatureModes resolve(Set<PolderFeature> installed) => FeatureModes({
     for (final feature in PolderFeature.values)
       feature: switch (this[feature]) {
-        FeatureMode.automatic => installed.contains(feature) ? FeatureMode.openApp : FeatureMode.builtIn,
+        FeatureMode.automatic => installed.contains(feature) ? FeatureMode.hidden : FeatureMode.builtIn,
         final mode => mode,
       },
   });
 
   bool isBuiltIn(PolderFeature feature) => this[feature] == FeatureMode.builtIn;
-
-  bool isVisible(PolderFeature feature) => this[feature] != FeatureMode.hidden;
 
   bool get needsDetection => PolderFeature.values.any((feature) => this[feature] == FeatureMode.automatic);
 

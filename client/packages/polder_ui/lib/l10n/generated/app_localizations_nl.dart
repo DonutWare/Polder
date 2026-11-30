@@ -4537,14 +4537,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsAppsIntro =>
-      'Kies per onderdeel van Polder of het in deze app zit, een eigen app opent of uit beeld blijft. Polder stuurt alleen meldingen voor de onderdelen die ingebouwd zijn.';
+      'Kies per onderdeel van Polder of het in deze app zit of uit beeld blijft. Polder stuurt alleen meldingen voor de onderdelen die ingebouwd zijn.';
 
   @override
   String get featureModeAutomatic => 'Automatisch';
 
   @override
-  String featureModeAutomaticOpens(String app) {
-    return 'Opent $app, dat op dit apparaat is geïnstalleerd';
+  String featureModeAutomaticHidden(String app) {
+    return 'Verborgen, omdat $app op dit apparaat is geïnstalleerd';
   }
 
   @override
@@ -4559,19 +4559,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get featureModeBuiltInHint => 'Zichtbaar in Polder, met meldingen';
 
   @override
-  String get featureModeOpenApp => 'App openen';
-
-  @override
-  String featureModeOpenAppHint(String app) {
-    return 'Opent $app; Polder stuurt er geen meldingen voor';
-  }
-
-  @override
   String get featureModeHidden => 'Verborgen';
 
   @override
   String get featureModeHiddenHint => 'Niet zichtbaar in Polder en geen meldingen';
-
-  @override
-  String get companionAppUnavailable => 'Die app kon niet worden geopend';
 }
