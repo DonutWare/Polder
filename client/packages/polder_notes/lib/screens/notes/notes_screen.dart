@@ -199,7 +199,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       title: NotesTitle(root: root, selectedPath: notePath),
       listActions: [
         if (root != null && (widget.showSidebar || AdaptiveLayout.isPhone(context)))
-          NotesHeaderActions(root: root, selectedPath: notePath, onChangeFolder: _changeFolder),
+          NotesHeaderActions(
+            root: root,
+            selectedPath: notePath,
+            onChangeFolder: widget.showSidebar ? _changeFolder : null,
+          ),
       ],
       listLocation: notesLocationsOf(context).root,
       maxListWidth: _listWidth,

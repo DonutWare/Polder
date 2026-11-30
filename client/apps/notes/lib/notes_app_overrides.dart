@@ -18,7 +18,6 @@ import "package:polder_notes_app/routes/notes_app_router.dart";
 import "package:polder_notes_app/routes/notes_app_routes.dart";
 import "package:polder_ui/polder_ui_config.dart";
 import "package:polder_ui/providers/app/navigation_history_provider.dart";
-import "package:polder_ui/screens/settings/standalone_settings_screen.dart";
 import "package:polder_ui/util/external_link.dart";
 import "package:polder_ui/widgets/navigation/sidebar_account.dart";
 
@@ -29,7 +28,6 @@ final List<Override> notesAppOverrides = [
       accountSettings: NotesAppRoutes.settings,
       upFrom: NotesAppRoutes.upFrom,
       isTopLevel: NotesAppRoutes.isTopLevel,
-      pageActions: [SettingsButton(onlyOnPhone: true)],
       menuButton: AccountMenuButton(),
     ),
   ),
