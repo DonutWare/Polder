@@ -68,6 +68,15 @@ class PluginNotificationService implements NotificationService {
   final _taps = StreamController<NotificationTap>.broadcast();
   var _refused = false;
 
+  final _queued = <int, ({LocalNotification notification, DateTime at})>{};
+  Timer? _dueCheck;
+
+  // Polled against the wall clock, since a timer per notification would stall while the computer sleeps.
+  static const _dueCheckInterval = Duration(seconds: 15);
+  static const _staleAfter = Duration(hours: 1);
+
+  static bool get _schedulesNatively => !kIsWeb && defaultTargetPlatform != TargetPlatform.linux;
+
   @override
   final capabilities = NotificationCapabilities.current();
 
@@ -146,7 +155,7 @@ class PluginNotificationService implements NotificationService {
 
   @override
   Future<void> schedule(LocalNotification notification, DateTime at) async {
-    if (!capabilities.scheduling) return;
+    if (!_schedulesNatively) return _queue(notification, at);
     await _plugin.zonedSchedule(
       id: notification.id,
       scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
@@ -161,12 +170,33 @@ class PluginNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> cancel(int id) => _plugin.cancel(id: id);
+  Future<void> cancel(int id) {
+    _queued.remove(id);
+    return _plugin.cancel(id: id);
+  }
 
   @override
   Future<Set<int>> scheduledIds() async {
-    if (!capabilities.scheduling) return const {};
+    if (!_schedulesNatively) return {..._queued.keys};
     return {for (final request in await _plugin.pendingNotificationRequests()) request.id};
+  }
+
+  void _queue(LocalNotification notification, DateTime at) {
+    _queued[notification.id] = (notification: notification, at: at);
+    _dueCheck ??= Timer.periodic(_dueCheckInterval, (_) => _showDueNotifications());
+  }
+
+  void _showDueNotifications() {
+    final now = DateTime.now();
+    _queued.removeWhere((_, queued) {
+      if (queued.at.isAfter(now)) return false;
+      if (now.difference(queued.at) < _staleAfter) unawaited(show(queued.notification).catchError((_) {}));
+      return true;
+    });
+    if (_queued.isEmpty) {
+      _dueCheck?.cancel();
+      _dueCheck = null;
+    }
   }
 
   NotificationDetails _details(LocalNotification notification) => NotificationDetails(

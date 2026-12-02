@@ -18,7 +18,6 @@ class CalendarApp extends ConsumerWidget {
     final weekLayout = ref.watch(weekLayoutProvider);
     ref
       ..watch(calendarReminderRefreshProvider)
-      ..watch(liveCalendarReminderProvider)
       ..watch(_notificationTapsProvider);
     return StandaloneApp(
       title: (localized) => localized.navCalendar,

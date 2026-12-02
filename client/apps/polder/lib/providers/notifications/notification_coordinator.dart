@@ -13,7 +13,6 @@ final notificationCoordinatorProvider = Provider<void>((ref) {
   ref.watch(notificationTapHandlerProvider);
   ref.watch(notificationFeedListenerProvider);
   ref.watch(calendarReminderRefreshProvider);
-  ref.watch(liveCalendarReminderProvider);
   ref.watch(foregroundUploadNotifierProvider);
   ref.listen(deliveredNotificationPreferencesProvider.select((preferences) => preferences.value?.needsChecks), (
     _,

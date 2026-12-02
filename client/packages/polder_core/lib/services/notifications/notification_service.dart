@@ -18,7 +18,7 @@ class NotificationCapabilities {
     final android = platform == TargetPlatform.android;
     final apple = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
     return NotificationCapabilities(
-      scheduling: android || apple,
+      scheduling: true,
       progress: android,
       backgroundActions: android || apple,
       exactAlarms: android,
