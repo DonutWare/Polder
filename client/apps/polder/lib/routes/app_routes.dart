@@ -53,7 +53,7 @@ abstract final class AppRoutes {
 
   static String noteAt(String path) => notesLocations.noteAt(path);
 
-  static const calendarLocations = CalendarLocations(calendar);
+  static const calendarLocations = CalendarLocations(calendar, settings: "$settings/calendar");
 
   static String calendarAt(CalendarViewMode mode, DateTime date) => calendarLocations.dayAt(mode, date);
 
@@ -122,6 +122,7 @@ enum SettingsPage {
   general,
   apps,
   notifications,
+  calendar,
   account,
   about;
 

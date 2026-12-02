@@ -81,5 +81,7 @@
 	"organizer": "Organisator",
 	"saveFailed": "Kon de afspraak niet opslaan",
 	"deleteFailed": "Kon de afspraak niet verwijderen",
-	"noWritableCalendar": "Er is geen agenda waaraan je afspraken kunt toevoegen"
+	"noWritableCalendar": "Er is geen agenda waaraan je afspraken kunt toevoegen",
+	"reminderWeeksBefore": "{count, plural, =1{1 week ervoor om {time}} other{{count} weken ervoor om {time}}}",
+	"reminderFromCalendar": "Uit de instellingen van deze agenda"
 }

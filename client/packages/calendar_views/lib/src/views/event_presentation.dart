@@ -158,7 +158,9 @@ String describeReminder(BuildContext context, EventReminder reminder, {required 
     final minuteOfDay = offset + daysBefore * 24 * 60;
     if (minuteOfDay >= 24 * 60) return strings.reminderAt(_offsetLabel(offset));
     final time = formatTime(context, DateTime(2000).add(Duration(minutes: minuteOfDay)));
-    return daysBefore == 0 ? strings.reminderOnDay(time) : strings.reminderDaysBefore(daysBefore, time);
+    if (daysBefore == 0) return strings.reminderOnDay(time);
+    if (daysBefore % 7 == 0) return strings.reminderWeeksBefore(daysBefore ~/ 7, time);
+    return strings.reminderDaysBefore(daysBefore, time);
   }
   if (offset == 0) return strings.reminderAtStart;
   if (offset > 0) return strings.reminderAt(_offsetLabel(offset));
@@ -171,3 +173,17 @@ String describeReminder(BuildContext context, EventReminder reminder, {required 
 
 String _offsetLabel(int minutes) =>
     "${minutes < 0 ? "-" : "+"}${minutes.abs() ~/ 60}:${(minutes.abs() % 60).toString().padLeft(2, "0")}";
+
+/// The reminders [calendar] lays over every all-day event, apart from those the event already has itself.
+List<EventReminder> calendarReminders(
+  CalendarInfo? calendar, {
+  required bool allDay,
+  List<EventReminder> own = const [],
+}) {
+  if (!allDay || calendar == null || !calendar.notify) return const [];
+  return [
+    for (final offset in calendar.allDayReminders)
+      if (!own.any((reminder) => reminder.at == null && !reminder.relativeToEnd && reminder.offsetMinutes == offset))
+        EventReminder(offsetMinutes: offset),
+  ];
+}

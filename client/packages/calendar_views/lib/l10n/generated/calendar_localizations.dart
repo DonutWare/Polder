@@ -583,6 +583,18 @@ abstract class CalendarLocalizations {
   /// In en, this message translates to:
   /// **'There\'s no calendar you can add events to'**
   String get noWritableCalendar;
+
+  /// No description provided for @reminderWeeksBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week before at {time}} other{{count} weeks before at {time}}}'**
+  String reminderWeeksBefore(int count, String time);
+
+  /// No description provided for @reminderFromCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'From this calendar\'s settings'**
+  String get reminderFromCalendar;
 }
 
 class _CalendarLocalizationsDelegate extends LocalizationsDelegate<CalendarLocalizations> {

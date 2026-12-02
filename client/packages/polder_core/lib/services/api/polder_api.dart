@@ -835,6 +835,7 @@ class PolderApi {
     Color? color,
     bool? hidden,
     bool? notify,
+    List<int>? allDayReminders,
     int? refreshSeconds,
   }) => _service.updateCalendar(
     calendarID: calendarId,
@@ -843,6 +844,7 @@ class PolderApi {
       color: color == null ? null : hexColor(color),
       hidden: hidden,
       notify: notify,
+      allDayReminders: allDayReminders,
       refreshSeconds: refreshSeconds,
     ),
   );

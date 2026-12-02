@@ -19,6 +19,8 @@ extension CalendarToModel on wire.Calendar {
     },
     subscription: kind == wire.CalendarKind.subscription,
     ownerName: owner?.displayName,
+    notify: notify,
+    allDayReminders: allDayReminders ?? const [],
   );
 }
 
@@ -55,6 +57,7 @@ extension CalendarToInfo on wire.Calendar {
     },
     hidden: hidden,
     notify: notify,
+    allDayReminders: allDayReminders ?? const [],
     isDefault: isDefault,
     subscription: kind == wire.CalendarKind.subscription,
     ownerName: owner?.displayName,

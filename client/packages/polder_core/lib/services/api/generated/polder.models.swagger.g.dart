@@ -294,6 +294,7 @@ Map<String, dynamic> _$CalDAVInfoToJson(CalDAVInfo instance) => <String, dynamic
 
 Calendar _$CalendarFromJson(Map<String, dynamic> json) => Calendar(
   access: calendarAccessFromJson(json['access']),
+  allDayReminders: (json['allDayReminders'] as List<dynamic>?)?.map((e) => (e as num).toInt()).toList() ?? [],
   color: json['color'] as String,
   createdAt: DateTime.parse(json['createdAt'] as String),
   description: json['description'] as String,
@@ -316,6 +317,7 @@ Calendar _$CalendarFromJson(Map<String, dynamic> json) => Calendar(
 
 Map<String, dynamic> _$CalendarToJson(Calendar instance) => <String, dynamic>{
   'access': ?calendarAccessToJson(instance.access),
+  'allDayReminders': ?instance.allDayReminders,
   'color': instance.color,
   'createdAt': instance.createdAt.toIso8601String(),
   'description': instance.description,
@@ -337,6 +339,7 @@ Map<String, dynamic> _$CalendarToJson(Calendar instance) => <String, dynamic>{
 };
 
 CalendarChange _$CalendarChangeFromJson(Map<String, dynamic> json) => CalendarChange(
+  allDayReminders: (json['allDayReminders'] as List<dynamic>?)?.map((e) => (e as num).toInt()).toList() ?? [],
   color: json['color'] as String?,
   description: json['description'] as String?,
   hidden: json['hidden'] as bool?,
@@ -348,6 +351,7 @@ CalendarChange _$CalendarChangeFromJson(Map<String, dynamic> json) => CalendarCh
 );
 
 Map<String, dynamic> _$CalendarChangeToJson(CalendarChange instance) => <String, dynamic>{
+  'allDayReminders': ?instance.allDayReminders,
   'color': ?instance.color,
   'description': ?instance.description,
   'hidden': ?instance.hidden,

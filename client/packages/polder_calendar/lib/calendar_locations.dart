@@ -3,7 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl/intl.dart";
 
 class CalendarLocations {
-  const CalendarLocations(this.root);
+  const CalendarLocations(this.root, {required this.settings});
 
   static const viewParameter = "view";
   static const dateParameter = "date";
@@ -11,6 +11,9 @@ class CalendarLocations {
   static const occurrenceParameter = "occurrence";
 
   final String root;
+
+  /// Where the app shows the calendar settings.
+  final String settings;
 
   String dayAt(CalendarViewMode mode, DateTime date) =>
       Uri(path: root, queryParameters: {viewParameter: mode.slug, dateParameter: _day(date)}).toString();

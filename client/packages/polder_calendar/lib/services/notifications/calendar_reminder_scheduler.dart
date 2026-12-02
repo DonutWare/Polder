@@ -40,11 +40,16 @@ class CalendarReminderScheduler {
   }
 
   Future<Map<int, PlannedReminder>> _plan() async {
-    final calendars = [
+    final notifying = [
       for (final calendar in await _api.calendarInfos(_sourceId))
-        if (calendar.notify) int.parse(calendar.ref.calendarId),
+        if (calendar.notify) calendar,
     ];
-    if (calendars.isEmpty) return const {};
+    if (notifying.isEmpty) return const {};
+    final calendars = [for (final calendar in notifying) int.parse(calendar.ref.calendarId)];
+    final allDayReminders = {
+      for (final calendar in notifying)
+        if (calendar.allDayReminders.isNotEmpty) calendar.ref.calendarId: calendar.allDayReminders,
+    };
     final now = _clock();
     final range = DateTimeRange(
       start: now.subtract(const Duration(days: 1)),
@@ -52,7 +57,7 @@ class CalendarReminderScheduler {
     );
     final events = await _api.calendarEvents(_sourceId, range, calendarIds: calendars);
     return {
-      for (final reminder in CalendarReminderPlanner.plan(events, now: now))
+      for (final reminder in CalendarReminderPlanner.plan(events, now: now, allDayReminders: allDayReminders))
         NotificationIds.calendar(reminder.key): reminder,
     };
   }

@@ -88,14 +88,15 @@ type NewCalendar struct {
 }
 
 type CalendarChange struct {
-	Name           *string `json:"name,omitempty" required:"false" maxLength:"128"`
-	Description    *string `json:"description,omitempty" required:"false" maxLength:"4096"`
-	Color          *string `json:"color,omitempty" required:"false"`
-	Timezone       *string `json:"timezone,omitempty" required:"false"`
-	Order          *int    `json:"order,omitempty" required:"false"`
-	Hidden         *bool   `json:"hidden,omitempty" required:"false"`
-	Notify         *bool   `json:"notify,omitempty" required:"false"`
-	RefreshSeconds *int    `json:"refreshSeconds,omitempty" required:"false" doc:"How often a subscription is refreshed"`
+	Name            *string `json:"name,omitempty" required:"false" maxLength:"128"`
+	Description     *string `json:"description,omitempty" required:"false" maxLength:"4096"`
+	Color           *string `json:"color,omitempty" required:"false"`
+	Timezone        *string `json:"timezone,omitempty" required:"false"`
+	Order           *int    `json:"order,omitempty" required:"false"`
+	Hidden          *bool   `json:"hidden,omitempty" required:"false"`
+	Notify          *bool   `json:"notify,omitempty" required:"false"`
+	AllDayReminders *[]int  `json:"allDayReminders,omitempty" required:"false" doc:"Reminders added to every all-day event of the calendar, in minutes from the start of the day"`
+	RefreshSeconds  *int    `json:"refreshSeconds,omitempty" required:"false" doc:"How often a subscription is refreshed"`
 }
 
 func (s *Service) List(ctx context.Context, viewer users.User) ([]Calendar, error) {
@@ -206,6 +207,10 @@ func applySettings(c *Calendar, settings UserSettings) {
 	}
 	if !c.Access.CanReadEvents() {
 		c.Notify = false
+	}
+	c.AllDayReminders = []int{}
+	if c.Access.CanReadEvents() && settings.AllDayReminders != nil {
+		c.AllDayReminders = settings.AllDayReminders
 	}
 }
 
@@ -437,7 +442,14 @@ func (s *Service) updateSettings(ctx context.Context, viewer users.User, c Calen
 		return err
 	}
 	settings := all[c.ID]
-	touched := change.Hidden != nil || change.Notify != nil
+	touched := change.Hidden != nil || change.Notify != nil || change.AllDayReminders != nil
+	if change.AllDayReminders != nil {
+		reminders, err := normalizeAllDayReminders(*change.AllDayReminders)
+		if err != nil {
+			return err
+		}
+		settings.AllDayReminders = reminders
+	}
 	if change.Hidden != nil {
 		settings.Hidden = *change.Hidden
 	}

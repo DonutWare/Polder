@@ -3484,7 +3484,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsCalendarHint =>
-      'At the reminder times set on each event; turn calendars on or off from their menu in the calendar';
+      'At the reminder times set on each event; turn calendars on or off in each calendar\'s settings';
 
   @override
   String get notificationsUploadProgress => 'Upload progress';
@@ -3580,12 +3580,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationReminderAllDay => 'All day';
-
-  @override
-  String get calendarRemindersOn => 'Turn reminders on';
-
-  @override
-  String get calendarRemindersOff => 'Turn reminders off';
 
   @override
   String get sharedWaiting => 'Waiting for you';
@@ -4533,4 +4527,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureModeHiddenHint => 'Not shown in Polder, and no notifications';
+
+  @override
+  String get calendarAllDayReminders => 'Notifications for all-day events';
+
+  @override
+  String get calendarAllDayRemindersNone => 'None';
+
+  @override
+  String get calendarAllDayRemindersHint =>
+      'You get these for every all-day event in this calendar, on top of each event\'s own notifications. Events that aren\'t all-day don\'t get them. Others who share this calendar choose their own.';
+
+  @override
+  String get calendarAllDayRemindersCustom => 'Custom…';
+
+  @override
+  String calendarAllDayRemindersLimit(int count) {
+    return 'A calendar has at most $count notifications for all-day events';
+  }
+
+  @override
+  String calendarReminderDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days before',
+      one: 'The day before',
+      zero: 'On the day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarReminderTime => 'Time';
+
+  @override
+  String get calendarReminders => 'Reminders';
+
+  @override
+  String get calendarRemindersHint => 'Get notified at the reminder times of this calendar\'s events';
+
+  @override
+  String get calendarNameAndColor => 'Name and color';
+
+  @override
+  String get calendarConnect => 'Use in other apps';
+
+  @override
+  String get calendarSettingsHint => 'First day of the week and your calendars';
+
+  @override
+  String get calendarGeneral => 'General';
 }

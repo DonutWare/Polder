@@ -11,6 +11,7 @@ import "package:polder_calendar/screens/calendar/widgets/calendar_files.dart";
 import "package:polder_calendar/screens/calendar/widgets/calendar_panel.dart";
 import "package:polder_calendar/screens/calendar/widgets/external_calendar_dialog.dart";
 import "package:polder_calendar/screens/calendar/widgets/calendar_settings.dart";
+import "package:polder_calendar/screens/settings/widgets/agenda_settings.dart";
 import "package:polder_ui/util/action_feedback.dart";
 import "package:polder_ui/util/date_format_extension.dart";
 import "package:polder_ui/util/localization_helper.dart";
@@ -76,7 +77,7 @@ class CalendarSidebar extends StatelessWidget {
           leading: const Icon(IconsaxPlusLinear.setting_2),
           title: Text(context.localized.calendarSettings),
           shape: CalendarStyle.squircle(CalendarStyle.controlRadius),
-          onTap: () => showCalendarSettings(context),
+          onTap: () => openCalendarSettings(context),
         ),
       ),
     ],
@@ -150,7 +151,7 @@ class CalendarAgendaLists extends ConsumerWidget {
   }
 }
 
-enum _AgendaAction { edit, share, importFile, reminders, makeDefault, sync, remove }
+enum _AgendaAction { settings, share, importFile, makeDefault, sync, remove }
 
 class _AgendaTile extends ConsumerStatefulWidget {
   const _AgendaTile({required this.calendar});
@@ -184,15 +185,10 @@ class _AgendaTileState extends ConsumerState<_AgendaTile> {
     final localized = context.localized;
     final error = Theme.of(context).colorScheme.error;
     return [
-      iconMenuItem(_AgendaAction.edit, IconsaxPlusLinear.edit_2, localized.edit),
+      iconMenuItem(_AgendaAction.settings, IconsaxPlusLinear.setting_2, localized.navSettings),
       if (!calendar.shared) iconMenuItem(_AgendaAction.share, IconsaxPlusLinear.people, localized.share),
       if (calendar.writable)
         iconMenuItem(_AgendaAction.importFile, IconsaxPlusLinear.document_upload, localized.calendarImportInto),
-      iconMenuItem(
-        _AgendaAction.reminders,
-        calendar.notify ? IconsaxPlusLinear.notification_bing : IconsaxPlusLinear.notification,
-        calendar.notify ? localized.calendarRemindersOff : localized.calendarRemindersOn,
-      ),
       if (calendar.subscription && !calendar.shared)
         iconMenuItem(_AgendaAction.sync, IconsaxPlusLinear.refresh, localized.calendarSyncNow),
       if (!calendar.shared && !calendar.subscription && !calendar.isDefault)
@@ -211,14 +207,12 @@ class _AgendaTileState extends ConsumerState<_AgendaTile> {
 
   Future<void> _run(_AgendaAction action) async {
     switch (action) {
-      case _AgendaAction.edit:
-        await _edit();
+      case _AgendaAction.settings:
+        await showAgendaSettings(context, int.parse(calendar.ref.calendarId));
       case _AgendaAction.share:
         await showAgendaShareSheet(context, calendar);
       case _AgendaAction.importFile:
         await _import();
-      case _AgendaAction.reminders:
-        await context.runWithFeedback(_agendas.setNotify(calendar, !calendar.notify));
       case _AgendaAction.makeDefault:
         await context.runWithFeedback(_agendas.makeDefault(calendar));
       case _AgendaAction.sync:
@@ -243,19 +237,6 @@ class _AgendaTileState extends ConsumerState<_AgendaTile> {
     if (ok && result != null && mounted) {
       messenger?.showSnackBar(SnackBar(content: Text(importNotice(context, result!))));
     }
-  }
-
-  Future<void> _edit() async {
-    final localized = context.localized;
-    final details = await showAgendaDialog(
-      context,
-      title: localized.calendarEdit,
-      confirmLabel: localized.save,
-      name: calendar.name,
-      color: calendar.color ?? CalendarColorPicker.palette.first,
-    );
-    if (details == null || !mounted) return;
-    await context.runWithFeedback(_agendas.edit(calendar, name: details.name, color: details.color));
   }
 
   Future<void> _remove() async {

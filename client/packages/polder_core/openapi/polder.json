@@ -622,6 +622,15 @@
             ],
             "type": "string"
           },
+          "allDayReminders": {
+            "description": "Reminders the logged-in user gets for every all-day event of the calendar, on top of the event's own, in minutes from the start of the day; negative is before",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "nullable": true,
+            "type": "array"
+          },
           "color": {
             "description": "Hex color such as #3e63dd",
             "type": "string"
@@ -708,6 +717,7 @@
           "access",
           "hidden",
           "notify",
+          "allDayReminders",
           "createdAt",
           "updatedAt"
         ],
@@ -716,6 +726,14 @@
       "CalendarChange": {
         "additionalProperties": false,
         "properties": {
+          "allDayReminders": {
+            "description": "Reminders added to every all-day event of the calendar, in minutes from the start of the day",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "color": {
             "type": "string"
           },

@@ -5,7 +5,7 @@ abstract final class CalendarAppRoutes {
   static const home = "/";
   static const settings = "/settings";
   static const signIn = SignInRoutes(home: home);
-  static const calendar = CalendarLocations(home);
+  static const calendar = CalendarLocations(home, settings: settings);
 
   static String? upFrom(Uri location, {required bool single}) => location.path == settings ? home : null;
 

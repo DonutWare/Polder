@@ -86,7 +86,7 @@ Future<void> createCalendarEvent(
     allDay: allDay,
     start: allDay ? from.dateOnly : from,
     end: allDay ? from.dateOnly.nextDay : from.add(const Duration(hours: 1)),
-    reminders: allDay ? const [] : const [EventReminder(offsetMinutes: -10)],
+    reminders: allDay ? const [] : EventEditor.timedDefaultReminders,
   );
   final edited = await _openEditor(
     context,

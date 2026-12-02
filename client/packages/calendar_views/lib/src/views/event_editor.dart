@@ -1,5 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
+import "package:flutter/foundation.dart";
+
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:iconsax_plus/iconsax_plus.dart";
 import "package:intl/intl.dart";
@@ -33,6 +35,9 @@ class EventEditor extends StatefulWidget {
 
   static const timedReminders = [0, -5, -10, -15, -30, -60, -24 * 60];
   static const allDayReminders = [9 * 60, -15 * 60, -(6 * 24 + 15) * 60];
+
+  /// The reminder a new timed event starts with; all-day events start with none of their own.
+  static const timedDefaultReminders = [EventReminder(offsetMinutes: -10)];
 
   final EventDraft draft;
   final CalendarRef calendar;
@@ -126,6 +131,11 @@ class _EventEditorState extends State<EventEditor> {
 
   void _setAllDay(bool allDay) => setState(() {
     _allDay = allDay;
+    if (allDay && listEquals(_reminders, EventEditor.timedDefaultReminders)) {
+      _reminders = [];
+    } else if (!allDay && widget.isNew && _reminders.isEmpty) {
+      _reminders = EventEditor.timedDefaultReminders;
+    }
     if (allDay) {
       _start = _start.dateOnly;
       _end = _end == _end.dateOnly ? _end : _end.dateOnly.nextDay;
@@ -232,6 +242,11 @@ class _EventEditorState extends State<EventEditor> {
     final dateFormat = DateFormat.yMMMEd(locale);
     final calendarColor = widget.calendars.where((calendar) => calendar.ref == _calendar).firstOrNull?.color;
     final shownEnd = _allDay ? _end.addDays(-1) : _end;
+    final overlay = calendarReminders(
+      widget.calendars.where((calendar) => calendar.ref == _calendar).firstOrNull,
+      allDay: _allDay,
+      own: _reminders,
+    );
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -320,7 +335,7 @@ class _EventEditorState extends State<EventEditor> {
               ),
             ],
           ),
-          if (_reminders.isNotEmpty)
+          if (_reminders.isNotEmpty || overlay.isNotEmpty)
             Consumer(
               builder: (context, ref, _) => switch (ref.watch(calendarReminderNoticeProvider)) {
                 final notice? => Padding(padding: const EdgeInsets.only(bottom: 10), child: notice),
@@ -329,10 +344,20 @@ class _EventEditorState extends State<EventEditor> {
             ),
           _Section(
             children: [
+              for (final (index, reminder) in overlay.indexed)
+                ListTile(
+                  key: ValueKey(("calendar", reminder.offsetMinutes)),
+                  leading: Icon(IconsaxPlusLinear.notification, color: index == 0 ? null : Colors.transparent),
+                  title: Text(describeReminder(context, reminder, allDay: true)),
+                  subtitle: Text(strings.reminderFromCalendar),
+                ),
               for (final (index, reminder) in _reminders.indexed)
                 ListTile(
                   key: ObjectKey(reminder),
-                  leading: Icon(IconsaxPlusLinear.notification, color: index == 0 ? null : Colors.transparent),
+                  leading: Icon(
+                    IconsaxPlusLinear.notification,
+                    color: index == 0 && overlay.isEmpty ? null : Colors.transparent,
+                  ),
                   title: Text(describeReminder(context, reminder, allDay: _allDay)),
                   trailing: IconButton(
                     tooltip: strings.removeNotification,
@@ -341,7 +366,9 @@ class _EventEditorState extends State<EventEditor> {
                   ),
                 ),
               ListTile(
-                leading: Icon(_reminders.isEmpty ? IconsaxPlusLinear.notification : IconsaxPlusLinear.add),
+                leading: Icon(
+                  _reminders.isEmpty && overlay.isEmpty ? IconsaxPlusLinear.notification : IconsaxPlusLinear.add,
+                ),
                 title: Text(strings.addNotification),
                 onTap: _addReminder,
               ),

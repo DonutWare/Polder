@@ -15,12 +15,19 @@ abstract final class CalendarReminderPlanner {
   static const limit = 50;
   static const window = Duration(days: 30);
 
-  static List<PlannedReminder> plan(Iterable<CalendarEvent> events, {required DateTime now}) {
+  /// Plans the reminders of [events]: their own, and over every all-day event the reminders its calendar adds to all
+  /// of them, from [allDayReminders] by calendar id in minutes from the start of the day.
+  static List<PlannedReminder> plan(
+    Iterable<CalendarEvent> events, {
+    required DateTime now,
+    Map<String, List<int>> allDayReminders = const {},
+  }) {
     final horizon = now.add(window);
     final planned = <String, PlannedReminder>{};
     for (final event in events) {
       if (event.status == EventStatus.cancelled) continue;
-      for (final reminder in event.reminders) {
+      final overlay = event.allDay ? allDayReminders[event.calendar.calendarId] ?? const <int>[] : const <int>[];
+      for (final reminder in [...event.reminders, for (final offset in overlay) EventReminder(offsetMinutes: offset)]) {
         final at = triggerOf(event, reminder);
         if (at == null || !at.isAfter(now) || at.isAfter(horizon)) continue;
         final candidate = PlannedReminder(event: event, at: at);

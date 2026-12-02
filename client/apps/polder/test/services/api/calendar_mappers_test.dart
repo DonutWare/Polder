@@ -108,6 +108,7 @@ void main() {
     expect(info.sourceUrl, "https://example.com/holidays.ics");
     expect(info.fetchedAt, DateTime.utc(2026, 11, 5, 8).toLocal());
     expect(info.fetchError, isNull);
+    expect(info.allDayReminders, isEmpty);
   });
 
   test("maps calendar shares to users and groups", () {
@@ -148,11 +149,13 @@ void main() {
       "owner": {"id": 2, "username": "bob", "displayName": "Bob"},
       "hidden": false,
       "notify": true,
+      "allDayReminders": [-900, 540],
       "createdAt": "2026-11-01T00:00:00Z",
       "updatedAt": "2026-11-01T00:00:00Z",
     }).toInfo("polder:alice");
 
     expect(info.shared, isTrue);
     expect(info.ownerName, "Bob");
+    expect(info.allDayReminders, [-900, 540]);
   });
 }

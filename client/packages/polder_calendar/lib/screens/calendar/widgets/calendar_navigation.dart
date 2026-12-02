@@ -65,7 +65,7 @@ class CalendarNavigationRail extends StatelessWidget {
       RailTile(
         icon: IconsaxPlusLinear.setting_2,
         label: context.localized.calendarSettings,
-        onTap: () => unawaited(showCalendarSettings(context)),
+        onTap: () => unawaited(openCalendarSettings(context)),
       ),
     ],
   );
@@ -96,7 +96,7 @@ class CalendarNavigationSheetItems extends StatelessWidget {
       ListTile(
         leading: const Icon(IconsaxPlusLinear.setting_4),
         title: Text(context.localized.calendarSettings),
-        onTap: () => _run(context, showCalendarSettings),
+        onTap: () => _run(context, openCalendarSettings),
       ),
     ],
   );

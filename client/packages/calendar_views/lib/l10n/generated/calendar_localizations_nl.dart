@@ -367,4 +367,18 @@ class CalendarLocalizationsNl extends CalendarLocalizations {
 
   @override
   String get noWritableCalendar => 'Er is geen agenda waaraan je afspraken kunt toevoegen';
+
+  @override
+  String reminderWeeksBefore(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weken ervoor om $time',
+      one: '1 week ervoor om $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderFromCalendar => 'Uit de instellingen van deze agenda';
 }

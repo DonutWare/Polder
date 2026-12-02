@@ -372,4 +372,18 @@ class CalendarLocalizationsEn extends CalendarLocalizations {
 
   @override
   String get noWritableCalendar => 'There\'s no calendar you can add events to';
+
+  @override
+  String reminderWeeksBefore(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks before at $time',
+      one: '1 week before at $time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderFromCalendar => 'From this calendar\'s settings';
 }

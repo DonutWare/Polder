@@ -6101,7 +6101,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsCalendarHint.
   ///
   /// In en, this message translates to:
-  /// **'At the reminder times set on each event; turn calendars on or off from their menu in the calendar'**
+  /// **'At the reminder times set on each event; turn calendars on or off in each calendar\'s settings'**
   String get notificationsCalendarHint;
 
   /// No description provided for @notificationsUploadProgress.
@@ -6241,18 +6241,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All day'**
   String get notificationReminderAllDay;
-
-  /// No description provided for @calendarRemindersOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn reminders on'**
-  String get calendarRemindersOn;
-
-  /// No description provided for @calendarRemindersOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn reminders off'**
-  String get calendarRemindersOff;
 
   /// No description provided for @sharedWaiting.
   ///
@@ -7801,6 +7789,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not shown in Polder, and no notifications'**
   String get featureModeHiddenHint;
+
+  /// No description provided for @calendarAllDayReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications for all-day events'**
+  String get calendarAllDayReminders;
+
+  /// No description provided for @calendarAllDayRemindersNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get calendarAllDayRemindersNone;
+
+  /// No description provided for @calendarAllDayRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You get these for every all-day event in this calendar, on top of each event\'s own notifications. Events that aren\'t all-day don\'t get them. Others who share this calendar choose their own.'**
+  String get calendarAllDayRemindersHint;
+
+  /// No description provided for @calendarAllDayRemindersCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom…'**
+  String get calendarAllDayRemindersCustom;
+
+  /// No description provided for @calendarAllDayRemindersLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A calendar has at most {count} notifications for all-day events'**
+  String calendarAllDayRemindersLimit(int count);
+
+  /// No description provided for @calendarReminderDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{On the day} =1{The day before} other{{count} days before}}'**
+  String calendarReminderDay(int count);
+
+  /// No description provided for @calendarReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get calendarReminderTime;
+
+  /// No description provided for @calendarReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get calendarReminders;
+
+  /// No description provided for @calendarRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified at the reminder times of this calendar\'s events'**
+  String get calendarRemindersHint;
+
+  /// No description provided for @calendarNameAndColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and color'**
+  String get calendarNameAndColor;
+
+  /// No description provided for @calendarConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in other apps'**
+  String get calendarConnect;
+
+  /// No description provided for @calendarSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of the week and your calendars'**
+  String get calendarSettingsHint;
+
+  /// No description provided for @calendarGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get calendarGeneral;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1408,6 +1408,7 @@ extension $CalDAVInfoExtension on CalDAVInfo {
 class Calendar {
   const Calendar({
     required this.access,
+    this.allDayReminders,
     required this.color,
     required this.createdAt,
     required this.description,
@@ -1435,6 +1436,8 @@ class Calendar {
 
   @JsonKey(name: 'access', includeIfNull: false, toJson: calendarAccessToJson, fromJson: calendarAccessFromJson)
   final enums.CalendarAccess access;
+  @JsonKey(name: 'allDayReminders', includeIfNull: false, defaultValue: <int>[])
+  final List<int>? allDayReminders;
   @JsonKey(name: 'color', includeIfNull: false)
   final String color;
   @JsonKey(name: 'createdAt', includeIfNull: false)
@@ -1478,6 +1481,8 @@ class Calendar {
     return identical(this, other) ||
         (other is Calendar &&
             (identical(other.access, access) || const DeepCollectionEquality().equals(other.access, access)) &&
+            (identical(other.allDayReminders, allDayReminders) ||
+                const DeepCollectionEquality().equals(other.allDayReminders, allDayReminders)) &&
             (identical(other.color, color) || const DeepCollectionEquality().equals(other.color, color)) &&
             (identical(other.createdAt, createdAt) ||
                 const DeepCollectionEquality().equals(other.createdAt, createdAt)) &&
@@ -1509,6 +1514,7 @@ class Calendar {
   @override
   int get hashCode =>
       const DeepCollectionEquality().hash(access) ^
+      const DeepCollectionEquality().hash(allDayReminders) ^
       const DeepCollectionEquality().hash(color) ^
       const DeepCollectionEquality().hash(createdAt) ^
       const DeepCollectionEquality().hash(description) ^
@@ -1533,6 +1539,7 @@ class Calendar {
 extension $CalendarExtension on Calendar {
   Calendar copyWith({
     enums.CalendarAccess? access,
+    List<int>? allDayReminders,
     String? color,
     DateTime? createdAt,
     String? description,
@@ -1554,6 +1561,7 @@ extension $CalendarExtension on Calendar {
   }) {
     return Calendar(
       access: access ?? this.access,
+      allDayReminders: allDayReminders ?? this.allDayReminders,
       color: color ?? this.color,
       createdAt: createdAt ?? this.createdAt,
       description: description ?? this.description,
@@ -1577,6 +1585,7 @@ extension $CalendarExtension on Calendar {
 
   Calendar copyWithWrapped({
     Wrapped<enums.CalendarAccess>? access,
+    Wrapped<List<int>?>? allDayReminders,
     Wrapped<String>? color,
     Wrapped<DateTime>? createdAt,
     Wrapped<String>? description,
@@ -1598,6 +1607,7 @@ extension $CalendarExtension on Calendar {
   }) {
     return Calendar(
       access: (access != null ? access.value : this.access),
+      allDayReminders: (allDayReminders != null ? allDayReminders.value : this.allDayReminders),
       color: (color != null ? color.value : this.color),
       createdAt: (createdAt != null ? createdAt.value : this.createdAt),
       description: (description != null ? description.value : this.description),
@@ -1623,6 +1633,7 @@ extension $CalendarExtension on Calendar {
 @JsonSerializable(explicitToJson: true)
 class CalendarChange {
   const CalendarChange({
+    this.allDayReminders,
     this.color,
     this.description,
     this.hidden,
@@ -1638,6 +1649,8 @@ class CalendarChange {
   static const toJsonFactory = _$CalendarChangeToJson;
   Map<String, dynamic> toJson() => _$CalendarChangeToJson(this);
 
+  @JsonKey(name: 'allDayReminders', includeIfNull: false, defaultValue: <int>[])
+  final List<int>? allDayReminders;
   @JsonKey(name: 'color', includeIfNull: false)
   final String? color;
   @JsonKey(name: 'description', includeIfNull: false)
@@ -1660,6 +1673,8 @@ class CalendarChange {
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other is CalendarChange &&
+            (identical(other.allDayReminders, allDayReminders) ||
+                const DeepCollectionEquality().equals(other.allDayReminders, allDayReminders)) &&
             (identical(other.color, color) || const DeepCollectionEquality().equals(other.color, color)) &&
             (identical(other.description, description) ||
                 const DeepCollectionEquality().equals(other.description, description)) &&
@@ -1674,6 +1689,7 @@ class CalendarChange {
 
   @override
   int get hashCode =>
+      const DeepCollectionEquality().hash(allDayReminders) ^
       const DeepCollectionEquality().hash(color) ^
       const DeepCollectionEquality().hash(description) ^
       const DeepCollectionEquality().hash(hidden) ^
@@ -1687,6 +1703,7 @@ class CalendarChange {
 
 extension $CalendarChangeExtension on CalendarChange {
   CalendarChange copyWith({
+    List<int>? allDayReminders,
     String? color,
     String? description,
     bool? hidden,
@@ -1697,6 +1714,7 @@ extension $CalendarChangeExtension on CalendarChange {
     String? timezone,
   }) {
     return CalendarChange(
+      allDayReminders: allDayReminders ?? this.allDayReminders,
       color: color ?? this.color,
       description: description ?? this.description,
       hidden: hidden ?? this.hidden,
@@ -1709,6 +1727,7 @@ extension $CalendarChangeExtension on CalendarChange {
   }
 
   CalendarChange copyWithWrapped({
+    Wrapped<List<int>?>? allDayReminders,
     Wrapped<String?>? color,
     Wrapped<String?>? description,
     Wrapped<bool?>? hidden,
@@ -1719,6 +1738,7 @@ extension $CalendarChangeExtension on CalendarChange {
     Wrapped<String?>? timezone,
   }) {
     return CalendarChange(
+      allDayReminders: (allDayReminders != null ? allDayReminders.value : this.allDayReminders),
       color: (color != null ? color.value : this.color),
       description: (description != null ? description.value : this.description),
       hidden: (hidden != null ? hidden.value : this.hidden),

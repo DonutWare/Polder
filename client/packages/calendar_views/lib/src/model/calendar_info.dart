@@ -19,6 +19,9 @@ abstract class CalendarInfo with _$CalendarInfo {
     required CalendarAccess access,
     @Default(false) bool hidden,
     @Default(true) bool notify,
+
+    /// Reminders added to every all-day event, in minutes from the start of the day; negative is before.
+    @Default([]) List<int> allDayReminders,
     @Default(false) bool isDefault,
     @Default(false) bool subscription,
     String? ownerName,

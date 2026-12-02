@@ -291,5 +291,17 @@
 	"organizer": "Organizer",
 	"saveFailed": "Couldn't save the event",
 	"deleteFailed": "Couldn't delete the event",
-	"noWritableCalendar": "There's no calendar you can add events to"
+	"noWritableCalendar": "There's no calendar you can add events to",
+	"reminderWeeksBefore": "{count, plural, =1{1 week before at {time}} other{{count} weeks before at {time}}}",
+	"reminderFromCalendar": "From this calendar's settings",
+	"@reminderWeeksBefore": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			},
+			"time": {
+				"type": "String"
+			}
+		}
+	}
 }

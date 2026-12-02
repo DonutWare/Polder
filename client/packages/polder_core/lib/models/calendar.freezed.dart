@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CalendarSummary {
 
- int get id; String get uri; String get name; Color? get color; CalendarAccess get access; bool get subscription; String? get ownerName;
+ int get id; String get uri; String get name; Color? get color; CalendarAccess get access; bool get subscription; String? get ownerName; bool get notify;/// Reminders added to every all-day event, in minutes from the start of the day; negative is before.
+ List<int> get allDayReminders;
 /// Create a copy of CalendarSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $CalendarSummaryCopyWith<CalendarSummary> get copyWith => _$CalendarSummaryCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as CalendarSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CalendarSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.uri, _this.uri) || other.uri == _this.uri)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.access, _this.access) || other.access == _this.access)&&(identical(other.subscription, _this.subscription) || other.subscription == _this.subscription)&&(identical(other.ownerName, _this.ownerName) || other.ownerName == _this.ownerName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CalendarSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.uri, _this.uri) || other.uri == _this.uri)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.access, _this.access) || other.access == _this.access)&&(identical(other.subscription, _this.subscription) || other.subscription == _this.subscription)&&(identical(other.ownerName, _this.ownerName) || other.ownerName == _this.ownerName)&&(identical(other.notify, _this.notify) || other.notify == _this.notify)&&const DeepCollectionEquality().equals(other.allDayReminders, _this.allDayReminders));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CalendarSummary;
-  return Object.hash(runtimeType,_this.id,_this.uri,_this.name,_this.color,_this.access,_this.subscription,_this.ownerName);
+  return Object.hash(runtimeType,_this.id,_this.uri,_this.name,_this.color,_this.access,_this.subscription,_this.ownerName,_this.notify,const DeepCollectionEquality().hash(_this.allDayReminders));
 }
 
 @override
 String toString() {
   final _this = this as CalendarSummary;
-  return 'CalendarSummary(id: ${_this.id}, uri: ${_this.uri}, name: ${_this.name}, color: ${_this.color}, access: ${_this.access}, subscription: ${_this.subscription}, ownerName: ${_this.ownerName})';
+  return 'CalendarSummary(id: ${_this.id}, uri: ${_this.uri}, name: ${_this.name}, color: ${_this.color}, access: ${_this.access}, subscription: ${_this.subscription}, ownerName: ${_this.ownerName}, notify: ${_this.notify}, allDayReminders: ${_this.allDayReminders})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $CalendarSummaryCopyWith<$Res>  {
   factory $CalendarSummaryCopyWith(CalendarSummary value, $Res Function(CalendarSummary) _then) = _$CalendarSummaryCopyWithImpl;
 @useResult
 $Res call({
- int id, String uri, String name, Color? color, CalendarAccess access, bool subscription, String? ownerName
+ int id, String uri, String name, Color? color, CalendarAccess access, bool subscription, String? ownerName, bool notify, List<int> allDayReminders
 });
 
 
@@ -68,7 +69,7 @@ class _$CalendarSummaryCopyWithImpl<$Res>
 
 /// Create a copy of CalendarSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? uri = null,Object? name = null,Object? color = freezed,Object? access = null,Object? subscription = null,Object? ownerName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? uri = null,Object? name = null,Object? color = freezed,Object? access = null,Object? subscription = null,Object? ownerName = freezed,Object? notify = null,Object? allDayReminders = null,}) {
   return _then(CalendarSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,uri: null == uri ? _self.uri : uri // ignore: cast_nullable_to_non_nullable
@@ -77,7 +78,9 @@ as String,color: freezed == color ? _self.color : color // ignore: cast_nullable
 as Color?,access: null == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
 as CalendarAccess,subscription: null == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
 as bool,ownerName: freezed == ownerName ? _self.ownerName : ownerName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,notify: null == notify ? _self.notify : notify // ignore: cast_nullable_to_non_nullable
+as bool,allDayReminders: null == allDayReminders ? _self.allDayReminders : allDayReminders // ignore: cast_nullable_to_non_nullable
+as List<int>,
   ));
 }
 
@@ -162,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String uri,  String name,  Color? color,  CalendarAccess access,  bool subscription,  String? ownerName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String uri,  String name,  Color? color,  CalendarAccess access,  bool subscription,  String? ownerName,  bool notify,  List<int> allDayReminders)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CalendarSummary() when $default != null:
-return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.subscription,_that.ownerName);case _:
+return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.subscription,_that.ownerName,_that.notify,_that.allDayReminders);case _:
   return orElse();
 
 }
@@ -183,10 +186,10 @@ return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.sub
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String uri,  String name,  Color? color,  CalendarAccess access,  bool subscription,  String? ownerName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String uri,  String name,  Color? color,  CalendarAccess access,  bool subscription,  String? ownerName,  bool notify,  List<int> allDayReminders)  $default,) {final _that = this;
 switch (_that) {
 case _CalendarSummary():
-return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.subscription,_that.ownerName);case _:
+return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.subscription,_that.ownerName,_that.notify,_that.allDayReminders);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +206,10 @@ return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.sub
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String uri,  String name,  Color? color,  CalendarAccess access,  bool subscription,  String? ownerName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String uri,  String name,  Color? color,  CalendarAccess access,  bool subscription,  String? ownerName,  bool notify,  List<int> allDayReminders)?  $default,) {final _that = this;
 switch (_that) {
 case _CalendarSummary() when $default != null:
-return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.subscription,_that.ownerName);case _:
+return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.subscription,_that.ownerName,_that.notify,_that.allDayReminders);case _:
   return null;
 
 }
@@ -218,7 +221,7 @@ return $default(_that.id,_that.uri,_that.name,_that.color,_that.access,_that.sub
 
 
 class _CalendarSummary extends CalendarSummary {
-  const _CalendarSummary({required this.id, required this.uri, required this.name, this.color, required this.access, this.subscription = false, this.ownerName}): super._();
+  const _CalendarSummary({required this.id, required this.uri, required this.name, this.color, required this.access, this.subscription = false, this.ownerName, this.notify = true,  List<int> allDayReminders = const []}): _allDayReminders = allDayReminders,super._();
   
 
 @override final  int id;
@@ -228,6 +231,16 @@ class _CalendarSummary extends CalendarSummary {
 @override final  CalendarAccess access;
 @override@JsonKey() final  bool subscription;
 @override final  String? ownerName;
+@override@JsonKey() final  bool notify;
+/// Reminders added to every all-day event, in minutes from the start of the day; negative is before.
+ final  List<int> _allDayReminders;
+/// Reminders added to every all-day event, in minutes from the start of the day; negative is before.
+@override@JsonKey() List<int> get allDayReminders {
+  if (_allDayReminders is EqualUnmodifiableListView) return _allDayReminders;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_allDayReminders);
+}
+
 
 /// Create a copy of CalendarSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +252,18 @@ _$CalendarSummaryCopyWith<_CalendarSummary> get copyWith => __$CalendarSummaryCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CalendarSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.uri, uri) || other.uri == uri)&&(identical(other.name, name) || other.name == name)&&(identical(other.color, color) || other.color == color)&&(identical(other.access, access) || other.access == access)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.ownerName, ownerName) || other.ownerName == ownerName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CalendarSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.uri, uri) || other.uri == uri)&&(identical(other.name, name) || other.name == name)&&(identical(other.color, color) || other.color == color)&&(identical(other.access, access) || other.access == access)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.ownerName, ownerName) || other.ownerName == ownerName)&&(identical(other.notify, notify) || other.notify == notify)&&const DeepCollectionEquality().equals(other.allDayReminders, _allDayReminders));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,uri,name,color,access,subscription,ownerName);
+    return Object.hash(runtimeType,id,uri,name,color,access,subscription,ownerName,notify,const DeepCollectionEquality().hash(_allDayReminders));
 }
 
 @override
 String toString() {
-    return 'CalendarSummary(id: $id, uri: $uri, name: $name, color: $color, access: $access, subscription: $subscription, ownerName: $ownerName)';
+    return 'CalendarSummary(id: $id, uri: $uri, name: $name, color: $color, access: $access, subscription: $subscription, ownerName: $ownerName, notify: $notify, allDayReminders: $allDayReminders)';
 }
 
 
@@ -261,7 +274,7 @@ abstract mixin class _$CalendarSummaryCopyWith<$Res> implements $CalendarSummary
   factory _$CalendarSummaryCopyWith(_CalendarSummary value, $Res Function(_CalendarSummary) _then) = __$CalendarSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String uri, String name, Color? color, CalendarAccess access, bool subscription, String? ownerName
+ int id, String uri, String name, Color? color, CalendarAccess access, bool subscription, String? ownerName, bool notify, List<int> allDayReminders
 });
 
 
@@ -278,7 +291,7 @@ class __$CalendarSummaryCopyWithImpl<$Res>
 
 /// Create a copy of CalendarSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? uri = null,Object? name = null,Object? color = freezed,Object? access = null,Object? subscription = null,Object? ownerName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? uri = null,Object? name = null,Object? color = freezed,Object? access = null,Object? subscription = null,Object? ownerName = freezed,Object? notify = null,Object? allDayReminders = null,}) {
   return _then(_CalendarSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,uri: null == uri ? _self.uri : uri // ignore: cast_nullable_to_non_nullable
@@ -287,7 +300,9 @@ as String,color: freezed == color ? _self.color : color // ignore: cast_nullable
 as Color?,access: null == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
 as CalendarAccess,subscription: null == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
 as bool,ownerName: freezed == ownerName ? _self.ownerName : ownerName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,notify: null == notify ? _self.notify : notify // ignore: cast_nullable_to_non_nullable
+as bool,allDayReminders: null == allDayReminders ? _self._allDayReminders : allDayReminders // ignore: cast_nullable_to_non_nullable
+as List<int>,
   ));
 }
 

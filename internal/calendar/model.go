@@ -75,6 +75,7 @@ type Calendar struct {
 	Access            Access             `json:"access" doc:"What the logged-in user may do with the calendar"`
 	Hidden            bool               `json:"hidden" doc:"Whether the logged-in user hid the calendar from their views"`
 	Notify            bool               `json:"notify" doc:"Whether the logged-in user gets reminders for the calendar's events"`
+	AllDayReminders   []int              `json:"allDayReminders" doc:"Reminders the logged-in user gets for every all-day event of the calendar, on top of the event's own, in minutes from the start of the day; negative is before"`
 	SourceURL         string             `json:"sourceUrl,omitempty" required:"false" doc:"The ICS feed a subscription follows"`
 	RefreshSeconds    int                `json:"refreshSeconds,omitempty" required:"false"`
 	FetchedAt         *time.Time         `json:"fetchedAt,omitempty" required:"false"`

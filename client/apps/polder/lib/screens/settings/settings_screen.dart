@@ -6,11 +6,14 @@ import "package:iconsax_plus/iconsax_plus.dart";
 
 import "package:polder_core/providers/account_provider.dart";
 import "package:polder_core/providers/current_user_provider.dart";
+import "package:polder/providers/features/feature_modes_provider.dart";
 import "package:polder/routes/app_routes.dart";
+import "package:polder/services/features/feature_modes.dart";
 import "package:polder_ui/routes/up_scope.dart";
 import "package:polder/screens/settings/about_screen.dart";
 import "package:polder/screens/settings/apps_settings_screen.dart";
 import "package:polder/screens/settings/account_screen.dart";
+import "package:polder/screens/settings/calendar_settings_screen.dart";
 import "package:polder/screens/settings/general_settings_screen.dart";
 import "package:polder/screens/settings/notification_settings_screen.dart";
 import "package:polder/screens/settings/widgets/account_tile.dart";
@@ -42,6 +45,7 @@ class SettingsScreen extends StatelessWidget {
     SettingsPage.general => const GeneralSettingsScreen(key: ValueKey(SettingsPage.general)),
     SettingsPage.apps => const AppsSettingsScreen(key: ValueKey(SettingsPage.apps)),
     SettingsPage.notifications => const NotificationSettingsScreen(key: ValueKey(SettingsPage.notifications)),
+    SettingsPage.calendar => const CalendarSettingsScreen(key: ValueKey(SettingsPage.calendar)),
     SettingsPage.account => const AccountScreen(key: ValueKey(SettingsPage.account)),
     SettingsPage.about => const AboutScreen(key: ValueKey(SettingsPage.about)),
   };
@@ -56,6 +60,7 @@ class _SettingsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(currentAccountProvider);
     final isAdmin = ref.watch(isAdminProvider);
+    final calendar = ref.watch(resolvedFeatureModesProvider).isBuiltIn(PolderFeature.calendar);
     final localized = context.localized;
     void open(SettingsPage page) => goWithin(context, AppRoutes.settingsPage(page));
     return ListView(
@@ -96,6 +101,14 @@ class _SettingsList extends ConsumerWidget {
               selected: selected == SettingsPage.notifications,
               onTap: () => open(SettingsPage.notifications),
             ),
+            if (calendar && account != null)
+              NavEntry(
+                icon: IconsaxPlusLinear.calendar_1,
+                title: localized.calendarSettings,
+                subtitle: localized.calendarSettingsHint,
+                selected: selected == SettingsPage.calendar,
+                onTap: () => open(SettingsPage.calendar),
+              ),
             NavEntry(
               icon: IconsaxPlusLinear.info_circle,
               title: localized.about,

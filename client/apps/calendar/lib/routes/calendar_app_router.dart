@@ -20,6 +20,6 @@ final calendarRouterProvider = Provider<GoRouter>(
     rail: (location) => CalendarNavigationRail(location: location),
     railFooter: (location) => SettingsRailTile(location: location),
     sheetItems: (location) => CalendarNavigationSheetItems(location: location),
-    settingsGroups: const [ReminderSettingsGroup(), CalendarsGroup()],
+    settingsGroups: const [ReminderSettingsGroup(), CalendarSettingsGroups()],
   ),
 );

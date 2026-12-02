@@ -3512,7 +3512,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get notificationsCalendarHint =>
-      'Op de herinneringstijden van elke afspraak; zet agenda\'s aan of uit via hun menu in de agenda';
+      'Op de herinneringstijden van elke afspraak; zet agenda\'s aan of uit in de instellingen van elke agenda';
 
   @override
   String get notificationsUploadProgress => 'Uploadvoortgang';
@@ -3610,12 +3610,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get notificationReminderAllDay => 'Hele dag';
-
-  @override
-  String get calendarRemindersOn => 'Herinneringen aanzetten';
-
-  @override
-  String get calendarRemindersOff => 'Herinneringen uitzetten';
 
   @override
   String get sharedWaiting => 'Wacht op jou';
@@ -4563,4 +4557,55 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get featureModeHiddenHint => 'Niet zichtbaar in Polder en geen meldingen';
+
+  @override
+  String get calendarAllDayReminders => 'Meldingen voor hele-dagafspraken';
+
+  @override
+  String get calendarAllDayRemindersNone => 'Geen';
+
+  @override
+  String get calendarAllDayRemindersHint =>
+      'Je krijgt deze voor elke hele-dagafspraak in deze agenda, naast de eigen meldingen van de afspraak. Afspraken die niet de hele dag duren krijgen ze niet. Anderen met wie deze agenda gedeeld is, kiezen hun eigen.';
+
+  @override
+  String get calendarAllDayRemindersCustom => 'Aangepast…';
+
+  @override
+  String calendarAllDayRemindersLimit(int count) {
+    return 'Een agenda heeft maximaal $count meldingen voor hele-dagafspraken';
+  }
+
+  @override
+  String calendarReminderDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen ervoor',
+      one: 'De dag ervoor',
+      zero: 'Op de dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarReminderTime => 'Tijd';
+
+  @override
+  String get calendarReminders => 'Herinneringen';
+
+  @override
+  String get calendarRemindersHint => 'Krijg een melding op de herinneringstijden van afspraken in deze agenda';
+
+  @override
+  String get calendarNameAndColor => 'Naam en kleur';
+
+  @override
+  String get calendarConnect => 'Gebruiken in andere apps';
+
+  @override
+  String get calendarSettingsHint => 'Eerste dag van de week en je agenda\'s';
+
+  @override
+  String get calendarGeneral => 'Algemeen';
 }

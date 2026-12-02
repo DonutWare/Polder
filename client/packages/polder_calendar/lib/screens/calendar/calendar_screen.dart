@@ -203,7 +203,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             CalendarMenuAction(
               icon: IconsaxPlusLinear.setting_4,
               label: context.localized.calendarSettings,
-              onSelected: () => showCalendarSettings(context),
+              onSelected: () => openCalendarSettings(context),
             ),
           ],
         ),

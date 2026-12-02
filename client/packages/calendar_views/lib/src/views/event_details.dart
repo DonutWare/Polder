@@ -35,6 +35,7 @@ class EventDetails extends ConsumerWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final accent = Color.lerp(color, theme.colorScheme.onSurfaceVariant, 0.35)!;
     final style = CalendarStyle.of(context);
+    final overlay = calendarReminders(calendar, allDay: event.allDay, own: event.reminders);
     return IconTheme.merge(
       data: IconThemeData(color: accent),
       child: Column(
@@ -136,6 +137,16 @@ class EventDetails extends ConsumerWidget {
                     _DetailRow(
                       icon: index == 0 ? IconsaxPlusLinear.notification : null,
                       child: Text(describeReminder(context, reminder, allDay: event.allDay)),
+                    ),
+                  for (final (index, reminder) in overlay.indexed)
+                    _DetailRow(
+                      icon: index == 0 && event.reminders.isEmpty ? IconsaxPlusLinear.notification : null,
+                      child: Text.rich(
+                        TextSpan(
+                          text: describeReminder(context, reminder, allDay: true),
+                          children: [TextSpan(text: "\n${strings.reminderFromCalendar}", style: muted)],
+                        ),
+                      ),
                     ),
                   if (calendar != null) _DetailRow(icon: IconsaxPlusLinear.calendar_1, child: Text(calendar.name)),
                 ],

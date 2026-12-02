@@ -2,6 +2,7 @@ package calendar
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/emersion/go-ical"
@@ -40,36 +41,50 @@ func (s *Service) FireReminders(ctx context.Context, from, to time.Time) error {
 		return err
 	}
 	calendars := map[int64]Calendar{}
+	allDay := map[int64]map[int64][]int{}
 	for _, object := range candidates {
 		c, ok := calendars[object.CalendarID]
 		if !ok {
 			if c, err = s.store.CalendarByID(ctx, object.CalendarID); err != nil {
 				continue
 			}
+			if allDay[c.ID], err = s.store.AllDayReminderChoices(ctx, c.ID); err != nil {
+				return err
+			}
 			calendars[object.CalendarID] = c
 		}
-		if err := s.fireObjectReminders(ctx, c, object, from, to); err != nil {
+		if err := s.fireObjectReminders(ctx, c, object, allDay[c.ID], from, to); err != nil {
 			logger.Warn("compute reminders of an event", "calendar", c.ID, "uri", object.URI, "error", err)
 		}
 	}
 	return nil
 }
 
-func (s *Service) fireObjectReminders(ctx context.Context, c Calendar, object Object, from, to time.Time) error {
+// fireObjectReminders sends the reminders of an event that fall between from and to: the event's own alarms, and for
+// all-day events the reminders each recipient added to every all-day event of the calendar.
+func (s *Service) fireObjectReminders(ctx context.Context, c Calendar, object Object, allDay map[int64][]int, from, to time.Time) error {
 	resource, err := Parse(object.Data, c.Location())
 	if err != nil {
 		return err
 	}
 	triggers, err := resource.TriggersBetween(from, to)
-	if err != nil || len(triggers) == 0 {
+	if err != nil || (len(triggers) == 0 && len(allDay) == 0) {
 		return err
 	}
 	recipients, err := s.reminderRecipients(ctx, c)
 	if err != nil {
 		return err
 	}
-	for _, trigger := range triggers {
-		for _, userID := range recipients {
+	for _, userID := range recipients {
+		own := triggers
+		if offsets := allDay[userID]; len(offsets) > 0 {
+			extra, err := resource.allDayTriggersBetween(from, to, offsets, triggers)
+			if err != nil {
+				return err
+			}
+			own = append(slices.Clone(triggers), extra...)
+		}
+		for _, trigger := range own {
 			fresh, err := s.store.NoteAlarm(ctx, object.ID, userID, trigger.Occurrence.Start, trigger.Key)
 			if err != nil {
 				return err

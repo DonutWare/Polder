@@ -8,10 +8,16 @@ import "package:flutter_test/flutter_test.dart";
 import "package:calendar_views/calendar_views.dart";
 
 class _FakeSource implements CalendarSource {
-  _FakeSource(this._events, {this.capabilities = CalendarCapabilities.readOnly, this.series});
+  _FakeSource(
+    this._events, {
+    this.capabilities = CalendarCapabilities.readOnly,
+    this.series,
+    this.allDayReminders = const [],
+  });
 
   final List<CalendarEvent> _events;
   final CalendarEvent? series;
+  final List<int> allDayReminders;
   final created = <EventDraft>[];
   final updated = <(EventDraft, RecurrenceScope)>[];
   final deleted = <RecurrenceScope>[];
@@ -32,7 +38,13 @@ class _FakeSource implements CalendarSource {
 
   @override
   Future<List<CalendarInfo>> calendars() async => [
-    const CalendarInfo(ref: calendar, name: "Alice", color: Colors.teal, access: CalendarAccess.owner),
+    CalendarInfo(
+      ref: calendar,
+      name: "Alice",
+      color: Colors.teal,
+      access: CalendarAccess.owner,
+      allDayReminders: allDayReminders,
+    ),
   ];
 
   @override
@@ -94,6 +106,7 @@ void main() {
     CalendarNavigate? onNavigate,
     _FakeSource? source,
     bool createOnDayTap = false,
+    Widget? reminderNotice,
   }) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
@@ -102,6 +115,7 @@ void main() {
       ProviderScope(
         overrides: [
           calendarSourcesProvider.overrideWithValue([source ?? _FakeSource(events)]),
+          if (reminderNotice != null) calendarReminderNoticeProvider.overrideWithValue(reminderNotice),
         ],
         child: MaterialApp(
           localizationsDelegates: CalendarLocalizations.localizationsDelegates,
@@ -361,6 +375,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(fake.created.single.start, DateTime(2026, 11, 20, 15));
     expect(fake.created.single.end, DateTime(2026, 11, 20, 16));
+  });
+
+  group("all-day notifications from the calendar", () {
+    _FakeSource source() => _FakeSource(
+      events,
+      capabilities: const CalendarCapabilities(canCreate: true, canEdit: true),
+      allDayReminders: const [-(6 * 24 + 15) * 60, -7 * 60],
+    );
+
+    testWidgets("show over an event while it is all-day, without becoming its own", (tester) async {
+      final fake = source();
+      await pump(tester, CalendarViewMode.month, source: fake, createOnDayTap: true);
+      await tester.tap(find.text("20"));
+      await tester.pumpAndSettle();
+      expect(find.text("10 minutes before"), findsOneWidget);
+      expect(find.text("From this calendar's settings"), findsNothing);
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.text("10 minutes before"), findsNothing);
+      expect(find.textContaining("1 week before at"), findsOneWidget);
+      expect(find.textContaining("The day before at"), findsOneWidget);
+      expect(find.text("From this calendar's settings"), findsNWidgets(2));
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.text("From this calendar's settings"), findsNothing);
+      expect(find.text("10 minutes before"), findsOneWidget);
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, "Add title"), "Birthday");
+      await tester.tap(find.text("Save"));
+      await tester.pumpAndSettle();
+      expect(fake.created.single.allDay, isTrue);
+      expect(fake.created.single.reminders, isEmpty);
+    });
+
+    testWidgets("ask to allow notifications like the event's own do", (tester) async {
+      await pump(
+        tester,
+        CalendarViewMode.month,
+        source: source(),
+        createOnDayTap: true,
+        reminderNotice: const Text("Allow notifications"),
+      );
+      await tester.tap(find.text("20"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip("Remove notification"));
+      await tester.pumpAndSettle();
+      expect(find.text("Allow notifications"), findsNothing);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.text("Allow notifications"), findsOneWidget);
+    });
+
+    testWidgets("show in the details of every all-day event", (tester) async {
+      await pump(tester, CalendarViewMode.week, source: source());
+      await tester.tap(find.text("Trip").first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining("From this calendar's settings"), findsNWidgets(2));
+    });
   });
 
   testWidgets("today scrolls the schedule back even when the date stays the same", (tester) async {

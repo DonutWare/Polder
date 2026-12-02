@@ -73,11 +73,14 @@ class CalendarAgendas {
   Future<cal.CalendarInfo> create({required String name, required Color color}) =>
       _changing(() => _api.createCalendar(_sourceId, name: name, color: color));
 
-  Future<void> edit(cal.CalendarInfo calendar, {String? name, Color? color}) =>
-      _changing(() => _api.updateCalendar(_id(calendar), name: name, color: color));
+  Future<void> edit(int calendarId, {String? name, Color? color}) =>
+      _changing(() => _api.updateCalendar(calendarId, name: name, color: color));
 
-  Future<void> setNotify(cal.CalendarInfo calendar, bool notify) =>
-      _changing(() => _api.updateCalendar(_id(calendar), notify: notify));
+  Future<void> setNotify(int calendarId, bool notify) =>
+      _changing(() => _api.updateCalendar(calendarId, notify: notify));
+
+  Future<void> setAllDayReminders(int calendarId, List<int> offsets) =>
+      _changing(() => _api.updateCalendar(calendarId, allDayReminders: offsets));
 
   Future<void> makeDefault(cal.CalendarInfo calendar) => _changing(() => _api.setDefaultCalendar(_id(calendar)));
 

@@ -114,4 +114,30 @@ void main() {
 
     expect(CalendarReminderPlanner.plan([twice, twice], now: now), hasLength(1));
   });
+
+  test("calendar-wide all-day reminders overlay every all-day event and nothing else", () {
+    final day = DateTime(2026, 11, 10);
+    final planned = CalendarReminderPlanner.plan(
+      [
+        event(start: day, length: const Duration(days: 1), allDay: true, id: "birthday"),
+        event(
+          start: day,
+          length: const Duration(days: 1),
+          allDay: true,
+          id: "holiday",
+          reminders: const [EventReminder(offsetMinutes: -15 * 60)],
+        ),
+        event(start: day.add(const Duration(hours: 9)), id: "meeting"),
+      ],
+      now: now,
+      allDayReminders: const {
+        "3": [-15 * 60],
+      },
+    );
+
+    expect(planned.map((reminder) => (reminder.event.ref.eventId, reminder.at)), [
+      ("birthday", DateTime(2026, 11, 9, 9)),
+      ("holiday", DateTime(2026, 11, 9, 9)),
+    ]);
+  });
 }

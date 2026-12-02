@@ -10,7 +10,6 @@ import "package:polder_core/providers/account_provider.dart";
 import "package:polder_core/providers/current_user_provider.dart";
 import "package:polder_drive/providers/federation/federation_providers.dart";
 import "package:polder/screens/settings/widgets/app_passwords_group.dart";
-import "package:polder_calendar/screens/settings/widgets/calendars_group.dart";
 import "package:polder/screens/settings/widgets/connected_accounts_group.dart";
 import "package:polder/screens/settings/widgets/two_factor_group.dart";
 import "package:polder_core/services/api/api_exceptions.dart";
@@ -58,7 +57,6 @@ class AccountScreen extends ConsumerWidget {
                   if (account.user.hasPassword) const TwoFactorGroup(),
                   const ConnectedAccountsGroup(),
                   const AppPasswordsGroup(),
-                  const CalendarsGroup(),
                   NavGroup(
                     title: localized.appearance,
                     children: const [Padding(padding: EdgeInsets.all(20), child: AppearanceSettings())],

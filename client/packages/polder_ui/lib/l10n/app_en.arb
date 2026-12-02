@@ -2005,7 +2005,7 @@
 	"notificationsShares": "New shares",
 	"notificationsSharesHint": "When someone shares a file or folder with you, with buttons to accept or decline",
 	"notificationsCalendar": "Calendar reminders",
-	"notificationsCalendarHint": "At the reminder times set on each event; turn calendars on or off from their menu in the calendar",
+	"notificationsCalendarHint": "At the reminder times set on each event; turn calendars on or off in each calendar's settings",
 	"notificationsUploadProgress": "Upload progress",
 	"notificationsUploadProgressHint": "One notification that keeps updating while auto upload runs",
 	"notificationsUploadSummary": "Upload results",
@@ -2090,8 +2090,6 @@
 		}
 	},
 	"notificationReminderAllDay": "All day",
-	"calendarRemindersOn": "Turn reminders on",
-	"calendarRemindersOff": "Turn reminders off",
 	"sharedWaiting": "Waiting for you",
 	"sharedWaitingHint": "Accept to add these to your files",
 	"shareAccepted": "{name} is now in your files",
@@ -2694,5 +2692,32 @@
 	"featureModeBuiltIn": "Built in",
 	"featureModeBuiltInHint": "Shown inside Polder, with its notifications",
 	"featureModeHidden": "Hidden",
-	"featureModeHiddenHint": "Not shown in Polder, and no notifications"
+	"featureModeHiddenHint": "Not shown in Polder, and no notifications",
+	"calendarAllDayReminders": "Notifications for all-day events",
+	"calendarAllDayRemindersNone": "None",
+	"calendarAllDayRemindersHint": "You get these for every all-day event in this calendar, on top of each event's own notifications. Events that aren't all-day don't get them. Others who share this calendar choose their own.",
+	"calendarAllDayRemindersCustom": "Custom…",
+	"calendarAllDayRemindersLimit": "A calendar has at most {count} notifications for all-day events",
+	"@calendarAllDayRemindersLimit": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"calendarReminderDay": "{count, plural, =0{On the day} =1{The day before} other{{count} days before}}",
+	"@calendarReminderDay": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"calendarReminderTime": "Time",
+	"calendarReminders": "Reminders",
+	"calendarRemindersHint": "Get notified at the reminder times of this calendar's events",
+	"calendarNameAndColor": "Name and color",
+	"calendarConnect": "Use in other apps",
+	"calendarSettingsHint": "First day of the week and your calendars",
+	"calendarGeneral": "General"
 }

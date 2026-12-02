@@ -54,7 +54,7 @@ type Change struct {
 }
 
 func scanCalendar(row database.RowScanner) (Calendar, error) {
-	var c Calendar
+	c := Calendar{AllDayReminders: []int{}}
 	var fetchedAt sql.NullInt64
 	var createdAt, updatedAt int64
 	err := row.Scan(&c.ID, &c.OwnerID, &c.URI, &c.Name, &c.Description, &c.Color, &c.Timezone, &c.Order, &c.Kind, &c.IsDefault,
@@ -212,11 +212,13 @@ type UserSettings struct {
 	Hidden      bool
 	Order       *int
 	Notify      *bool
+	// AllDayReminders is nil until the user picks defaults for the calendar.
+	AllDayReminders []int
 }
 
 func (s *Store) UserSettings(ctx context.Context, userID int64) (map[int64]UserSettings, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT calendar_id, display_name, color, hidden, sort_order, notify FROM calendar_user_settings WHERE user_id = $1`, userID)
+		`SELECT calendar_id, display_name, color, hidden, sort_order, notify, all_day_reminders FROM calendar_user_settings WHERE user_id = $1`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -227,8 +229,12 @@ func (s *Store) UserSettings(ctx context.Context, userID int64) (map[int64]UserS
 		var entry UserSettings
 		var order sql.NullInt64
 		var notify sql.NullBool
-		if err := rows.Scan(&calendarID, &entry.DisplayName, &entry.Color, &entry.Hidden, &order, &notify); err != nil {
+		var reminders sql.NullString
+		if err := rows.Scan(&calendarID, &entry.DisplayName, &entry.Color, &entry.Hidden, &order, &notify, &reminders); err != nil {
 			return nil, err
+		}
+		if reminders.Valid {
+			entry.AllDayReminders = decodeReminderOffsets(reminders.String)
 		}
 		if order.Valid {
 			value := int(order.Int64)
@@ -244,11 +250,13 @@ func (s *Store) UserSettings(ctx context.Context, userID int64) (map[int64]UserS
 
 func (s *Store) SetUserSettings(ctx context.Context, userID, calendarID int64, settings UserSettings) error {
 	_, err := s.db.ExecContext(ctx,
-		`INSERT INTO calendar_user_settings (user_id, calendar_id, display_name, color, hidden, sort_order, notify)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
+		`INSERT INTO calendar_user_settings (user_id, calendar_id, display_name, color, hidden, sort_order, notify, all_day_reminders)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 		ON CONFLICT (user_id, calendar_id) DO UPDATE SET display_name = excluded.display_name, color = excluded.color,
-		hidden = excluded.hidden, sort_order = excluded.sort_order, notify = excluded.notify`,
-		userID, calendarID, settings.DisplayName, settings.Color, settings.Hidden, database.NullIfNil(settings.Order), database.NullIfNil(settings.Notify))
+		hidden = excluded.hidden, sort_order = excluded.sort_order, notify = excluded.notify,
+		all_day_reminders = excluded.all_day_reminders`,
+		userID, calendarID, settings.DisplayName, settings.Color, settings.Hidden, database.NullIfNil(settings.Order), database.NullIfNil(settings.Notify),
+		encodeReminderOffsets(settings.AllDayReminders))
 	return err
 }
 
@@ -318,7 +326,9 @@ func (s *Store) ObjectsInRange(ctx context.Context, calendarIDs []int64, window 
 
 func (s *Store) AlarmCandidates(ctx context.Context, from, to time.Time) ([]Object, error) {
 	return database.QueryAll(ctx, s.db, scanObject,
-		`SELECT `+objectColumns+` FROM calendar_objects o WHERE o.has_alarms = TRUE AND o.first_start < $1
+		`SELECT `+objectColumns+` FROM calendar_objects o WHERE (o.has_alarms = TRUE OR o.calendar_id IN
+		(SELECT calendar_id FROM calendar_user_settings WHERE all_day_reminders IS NOT NULL AND all_day_reminders <> '[]'))
+		AND o.first_start < $1
 		AND (o.last_end IS NULL OR o.last_end >= $2) ORDER BY o.id`, to.Unix(), from.Unix())
 }
 
