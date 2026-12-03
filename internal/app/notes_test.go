@@ -189,6 +189,14 @@ func TestMarkdownLinksAndBacklinks(t *testing.T) {
 		alice.waitForLinks(report.ID, func(r linksResponse) error {
 			return expectSummary(r.incomingSummary(), []string{"scan <- /Notes/Today.md", "Referenced <- /Notes/Today.md"})
 		})
+		relinkedOutgoing := []string{
+			"markdown the plan -> /Projects/Plan one.md (/Projects/Plan one.md)",
+			"markdown scan -> /Archive/old.pdf (/Archive/old.pdf)",
+			"markdown Referenced -> /Archive/old.pdf (/Archive/old.pdf)",
+		}
+		alice.waitForLinks(source.ID, func(r linksResponse) error {
+			return expectSummary(r.outgoingSummary(), relinkedOutgoing)
+		})
 		alice.mustJSON(http.MethodPost, "/files/move", map[string]any{"from": "/Notes", "to": "/Journal"}, http.StatusOK, nil)
 		alice.waitForLinks(report.ID, func(r linksResponse) error {
 			return expectSummary(r.incomingSummary(), []string{"scan <- /Journal/Today.md", "Referenced <- /Journal/Today.md"})
