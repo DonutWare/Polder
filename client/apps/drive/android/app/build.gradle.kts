@@ -44,6 +44,10 @@ android {
         }
     }
 
+    if (providers.gradleProperty("polder.sideload").orNull == "true") {
+        sourceSets.getByName("prod").manifest.srcFile("src/sideload/AndroidManifest.xml")
+    }
+
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {

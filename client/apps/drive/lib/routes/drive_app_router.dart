@@ -13,6 +13,7 @@ import "package:polder_ui/routes/standalone_router.dart";
 import "package:polder_ui/routes/up_scope.dart";
 import "package:polder_ui/screens/settings/standalone_settings_screen.dart";
 import "package:polder_ui/widgets/shared/quota_bar.dart";
+import "package:polder_update/widgets/update_settings_group.dart";
 
 import "package:polder_drive_app/routes/drive_app_routes.dart";
 import "package:polder_drive_app/widgets/drive_navigation.dart";
@@ -35,7 +36,12 @@ final driveRouterProvider = Provider<GoRouter>((ref) {
     railFooter: (location) => SettingsRailTile(location: location),
     sheetItems: (location) => DriveSheetItems(location: location),
     sheetFooter: const QuotaBar(),
-    settingsGroups: const [DriveNotificationSettingsGroup(), FileBrowserSettingsGroup(), TrashSettingsGroup()],
+    settingsGroups: const [
+      DriveNotificationSettingsGroup(),
+      FileBrowserSettingsGroup(),
+      TrashSettingsGroup(),
+      UpdateSettingsGroup(),
+    ],
     routes: [for (final route in shellRoutes.skip(1)) route as GoRoute],
     fullScreenRoutes: [
       ...driveFullScreenRoutes(),

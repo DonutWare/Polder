@@ -13,7 +13,9 @@ import "package:iconsax_plus/iconsax_plus.dart";
 import "package:polder_core/util/flavor.dart";
 import "package:polder_ui/l10n/generated/app_localizations.dart";
 import "package:polder_ui/util/byte_format.dart";
+import "package:polder_ui/util/localization_helper.dart";
 import "package:polder_ui/widgets/shared/confirm_dialog.dart";
+import "package:polder_update/providers/update_provider.dart";
 import "package:tray_manager/tray_manager.dart" as tray;
 import "package:window_manager/window_manager.dart";
 
@@ -63,9 +65,6 @@ class SyncTray extends ConsumerStatefulWidget {
     this.findEntries = const [],
     this.appEntries = const [],
     this.refreshOn = const [],
-    this.beforeQuit,
-    this.restartRequested,
-    this.onRestartCancelled,
     super.key,
   });
 
@@ -88,13 +87,6 @@ class SyncTray extends ConsumerStatefulWidget {
 
   /// Providers whose changes relabel the entries.
   final List<ProviderListenable<Object?>> refreshOn;
-
-  /// Runs once the app is certain to quit.
-  final Future<void> Function({required bool restart})? beforeQuit;
-
-  /// Quits and restarts the app when this turns true, unless the user cancels.
-  final ProviderListenable<bool>? restartRequested;
-  final VoidCallback? onRestartCancelled;
 
   @override
   ConsumerState<SyncTray> createState() => _SyncTrayState();
@@ -135,11 +127,9 @@ class _SyncTrayState extends ConsumerState<SyncTray> with WindowListener {
     if (!_isDesktop) return;
     windowManager.addListener(this);
     _lifecycle = AppLifecycleListener(onExitRequested: _onExitRequested);
-    if (widget.restartRequested case final restartRequested?) {
-      ref.listenManual(restartRequested, (previous, next) {
-        if (next && !(previous ?? false)) unawaited(_restart());
-      });
-    }
+    ref.listenManual(updateProvider.select((state) => state.restartRequested), (previous, next) {
+      if (next && !(previous ?? false)) unawaited(_restart());
+    });
     if (widget.enabled) _activate();
   }
 
@@ -192,6 +182,30 @@ class _SyncTrayState extends ConsumerState<SyncTray> with WindowListener {
   @override
   Widget build(BuildContext context) => widget.child;
 
+  List<TrayEntry> get _appEntries => [
+    if (ref.read(updateProvider).phase != UpdatePhase.disabled)
+      TrayEntry(
+        label: (context) => switch (ref.read(updateProvider)) {
+          UpdateState(phase: UpdatePhase.ready) => context.localized.updatesRestart,
+          UpdateState(phase: UpdatePhase.available, inPlace: true) => context.localized.updatesInstall,
+          _ => context.localized.updatesCheck,
+        },
+        needsAccount: false,
+        isEnabled: () => !ref.read(updateProvider).busy,
+        onSelected: _updateSelected,
+      ),
+    ...widget.appEntries,
+  ];
+
+  Future<void> _updateSelected() {
+    final notifier = ref.read(updateProvider.notifier);
+    return switch (ref.read(updateProvider)) {
+      UpdateState(phase: UpdatePhase.ready) ||
+      UpdateState(phase: UpdatePhase.available, inPlace: true) => notifier.restartToUpdate(),
+      _ => notifier.check(),
+    };
+  }
+
   @override
   void onWindowClose() => _active ? unawaited(_hideWindow()) : unawaited(_requestQuit());
 
@@ -202,7 +216,7 @@ class _SyncTrayState extends ConsumerState<SyncTray> with WindowListener {
 
   void _activate() {
     _subscriptions.add(ref.listenManual(trayStatusProvider, (_, _) => _apply()));
-    for (final provider in widget.refreshOn) {
+    for (final provider in [updateProvider, ...widget.refreshOn]) {
       _subscriptions.add(ref.listenManual(provider, (_, _) => _apply(relabel: true)));
     }
     _apply(relabel: true);
@@ -282,7 +296,7 @@ class _SyncTrayState extends ConsumerState<SyncTray> with WindowListener {
     _pauseItem!
       ..label = view.paused ? l10n.resumeSync : l10n.pauseSync
       ..isEnabled = view.signedIn;
-    _labelEntries(widget.appEntries, _appItems, view);
+    _labelEntries(_appEntries, _appItems, view);
     _quitItem!.label = l10n.trayQuit(appName);
     icon.setTooltip([appName, view.status, ?view.speed].join("\n"));
     if (previous?.glyph != view.glyph || previous?.color != view.color) unawaited(_showGlyph(icon, view));
@@ -366,8 +380,8 @@ class _SyncTrayState extends ConsumerState<SyncTray> with WindowListener {
       ..addSeparator()
       ..addItem(_pauseItem = item(_togglePause))
       ..addSeparator();
-    if (widget.appEntries.isNotEmpty) {
-      addEntries(menu, () => widget.appEntries, _appItems);
+    if (_appEntries.isNotEmpty) {
+      addEntries(menu, () => _appEntries, _appItems);
       menu.addSeparator();
     }
     menu.addItem(_quitItem = item(() => unawaited(_requestQuit())));
@@ -442,7 +456,7 @@ class _SyncTrayState extends ConsumerState<SyncTray> with WindowListener {
   }
 
   Future<void> _restart() async {
-    if (!await _requestQuit(restart: true)) widget.onRestartCancelled?.call();
+    if (!await _requestQuit(restart: true)) ref.read(updateProvider.notifier).cancelRestart();
   }
 
   Future<bool> _requestQuit({bool restart = false}) async {
@@ -450,7 +464,8 @@ class _SyncTrayState extends ConsumerState<SyncTray> with WindowListener {
     _quitting = true;
     try {
       if (ref.read(trayStatusProvider).isSyncing && !await _confirmQuit()) return false;
-      await widget.beforeQuit?.call(restart: restart);
+      final installed = await ref.read(updateProvider.notifier).installBeforeQuit(relaunch: restart);
+      if (restart && !installed) return false;
       _icon?.dispose();
       _icon = null;
       await ServicesBinding.instance.exitApplication(ui.AppExitType.required);

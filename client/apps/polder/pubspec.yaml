@@ -75,6 +75,8 @@ dependencies:
     path: ../../packages/polder_core
   polder_drive:
     path: ../../packages/polder_drive
+  polder_update:
+    path: ../../packages/polder_update
   polder_ui:
     path: ../../packages/polder_ui
   polder_window:

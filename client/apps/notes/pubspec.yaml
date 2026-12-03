@@ -28,6 +28,8 @@ dependencies:
     path: ../../packages/polder_media
   polder_notes:
     path: ../../packages/polder_notes
+  polder_update:
+    path: ../../packages/polder_update
   polder_ui:
     path: ../../packages/polder_ui
   polder_window:

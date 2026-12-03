@@ -46,8 +46,14 @@ Name: "{autodesktop}\Polder Drive"; Filename: "{app}\polder_drive.exe"; Tasks: d
 
 [Run]
 Filename: "{app}\polder_drive.exe"; Description: "{cm:LaunchProgram,Polder Drive}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\polder_drive.exe"; Flags: nowait; Check: RelaunchAfterUpdate
 
 [Code]
+function RelaunchAfterUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   case CurUninstallStep of

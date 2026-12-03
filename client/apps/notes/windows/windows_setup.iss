@@ -46,8 +46,14 @@ Name: "{autodesktop}\Polder Notes"; Filename: "{app}\polder_notes.exe"; Tasks: d
 
 [Run]
 Filename: "{app}\polder_notes.exe"; Description: "{cm:LaunchProgram,Polder Notes}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\polder_notes.exe"; Flags: nowait; Check: RelaunchAfterUpdate
 
 [Code]
+function RelaunchAfterUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   case CurUninstallStep of

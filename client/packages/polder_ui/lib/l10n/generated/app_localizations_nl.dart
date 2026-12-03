@@ -3189,8 +3189,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get updatesAutomatic => 'Updates automatisch installeren';
 
   @override
-  String get updatesAutomaticHint =>
-      'Download nieuwe versies op de achtergrond en installeer ze wanneer Polder afsluit';
+  String get updatesAutomaticHint => 'Download nieuwe versies op de achtergrond zodat ze klaar staan om te installeren';
 
   @override
   String get updatesNightly => 'Nightly builds ontvangen';
@@ -3205,7 +3204,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get updatesChecking => 'Controleren op updates…';
 
   @override
-  String get updatesUpToDate => 'Polder is up-to-date';
+  String get updatesUpToDate => 'Je hebt de nieuwste versie';
 
   @override
   String get updatesFailed => 'Kon niet controleren op updates';
@@ -3227,7 +3226,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String updatesReady(String version, int build) {
-    return 'Versie $version ($build) wordt geïnstalleerd wanneer Polder afsluit';
+    return 'Versie $version ($build) wordt geïnstalleerd wanneer de app afsluit';
+  }
+
+  @override
+  String updatesReadyToInstall(String version, int build) {
+    return 'Versie $version ($build) is klaar om te installeren';
   }
 
   @override

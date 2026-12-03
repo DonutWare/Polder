@@ -14,6 +14,7 @@ import "package:polder_notes/providers/notes/notes_folder_provider.dart";
 import "package:polder_notes/providers/notes/notes_tree_provider.dart";
 import "package:polder_notes_app/routes/notes_app_router.dart";
 import "package:polder_ui/widgets/app/standalone_app.dart";
+import "package:polder_update/widgets/update_lifecycle.dart";
 
 class NotesApp extends ConsumerWidget {
   const NotesApp({super.key});
@@ -48,6 +49,7 @@ class NotesApp extends ConsumerWidget {
       title: (localized) => localized.navNotes,
       router: ref.watch(notesRouterProvider),
       localizationsDelegates: const [CalendarLocalizations.delegate],
+      wrap: (child) => UpdateLifecycle(handleQuit: true, child: child),
     );
   }
 }

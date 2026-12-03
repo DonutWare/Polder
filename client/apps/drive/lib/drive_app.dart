@@ -20,6 +20,7 @@ import "package:polder_drive/routes/drive_routes.dart";
 import "package:polder_ui/providers/notifications/notification_providers.dart";
 import "package:polder_ui/util/localization_helper.dart";
 import "package:polder_ui/widgets/app/standalone_app.dart";
+import "package:polder_update/widgets/update_lifecycle.dart";
 
 import "package:polder_drive_app/routes/drive_app_router.dart";
 
@@ -48,14 +49,17 @@ class DriveApp extends ConsumerWidget {
     return StandaloneApp(
       title: (localized) => localized.navFiles,
       router: router,
-      wrap: (child) => SyncTray(
-        appName: (localized) => localized.driveAppTitle,
-        router: router,
-        openEntries: [
-          if (platform.supportsFolderSync) route(DriveRoutes.sync, (context) => context.localized.trayOpenSyncedFolders),
-          route(DriveRoutes.files, (context) => context.localized.trayOpenFiles),
-        ],
-        child: child,
+      wrap: (child) => UpdateLifecycle(
+        child: SyncTray(
+          appName: (localized) => localized.driveAppTitle,
+          router: router,
+          openEntries: [
+            if (platform.supportsFolderSync)
+              route(DriveRoutes.sync, (context) => context.localized.trayOpenSyncedFolders),
+            route(DriveRoutes.files, (context) => context.localized.trayOpenFiles),
+          ],
+          child: child,
+        ),
       ),
     );
   }

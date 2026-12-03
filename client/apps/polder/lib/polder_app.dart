@@ -30,6 +30,7 @@ import "package:polder_drive/providers/file_browser/file_browser_location_provid
 import "package:polder_drive/providers/sharing/share_target_provider.dart";
 import "package:polder_notes/providers/notes/notes_folder_provider.dart";
 import "package:polder_notes/providers/notes/notes_tree_provider.dart";
+import "package:polder_update/widgets/update_lifecycle.dart";
 import "package:polder_ui/l10n/generated/app_localizations.dart";
 import "package:polder_ui/providers/appearance/appearance_provider.dart";
 import "package:polder_ui/theme/app_theme.dart";
@@ -132,11 +133,13 @@ class _PolderAppState extends ConsumerState<PolderApp> {
               child: (_) => DesktopWindowTitle(
                 title: titleIn(context),
                 child: LauncherShortcuts(
-                  child: PolderTray(
-                    child: WindowTitlebar(
-                      child: MouseNavigation(
-                        child: NavigationHistoryScope(
-                          child: WeekLayoutScope(layout: weekLayout, child: child!),
+                  child: UpdateLifecycle(
+                    child: PolderTray(
+                      child: WindowTitlebar(
+                        child: MouseNavigation(
+                          child: NavigationHistoryScope(
+                            child: WeekLayoutScope(layout: weekLayout, child: child!),
+                          ),
                         ),
                       ),
                     ),

@@ -20,8 +20,10 @@ import "package:polder_ui/polder_ui_config.dart";
 import "package:polder_ui/providers/app/navigation_history_provider.dart";
 import "package:polder_ui/util/external_link.dart";
 import "package:polder_ui/widgets/navigation/sidebar_account.dart";
+import "package:polder_update/update_source.dart";
 
 final List<Override> notesAppOverrides = [
+  updateSourceProvider.overrideWithValue(UpdateSource.notes),
   polderUiConfigProvider.overrideWithValue(
     const PolderUiConfig(
       afterSignIn: _afterSignIn,

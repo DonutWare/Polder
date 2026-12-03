@@ -8,6 +8,7 @@ import "package:polder_calendar_app/routes/calendar_app_routes.dart";
 import "package:polder_ui/l10n/generated/app_localizations.dart";
 import "package:polder_ui/routes/standalone_router.dart";
 import "package:polder_ui/screens/settings/standalone_settings_screen.dart";
+import "package:polder_update/widgets/update_settings_group.dart";
 
 final calendarRouterProvider = Provider<GoRouter>(
   (ref) => createStandaloneRouter(
@@ -20,6 +21,6 @@ final calendarRouterProvider = Provider<GoRouter>(
     rail: (location) => CalendarNavigationRail(location: location),
     railFooter: (location) => SettingsRailTile(location: location),
     sheetItems: (location) => CalendarNavigationSheetItems(location: location),
-    settingsGroups: const [ReminderSettingsGroup(), CalendarSettingsGroups()],
+    settingsGroups: const [ReminderSettingsGroup(), CalendarSettingsGroups(), UpdateSettingsGroup()],
   ),
 );

@@ -26,8 +26,10 @@ import "package:polder_drive/screens/search/search_view.dart";
 import "package:polder_drive/providers/search/search_destinations_provider.dart";
 import "package:polder_drive/search_host.dart";
 import "package:polder/providers/search/polder_search.dart";
+import "package:polder_update/update_source.dart";
 
 final List<Override> polderPackageOverrides = [
+  updateSourceProvider.overrideWithValue(UpdateSource.polder),
   polderUiConfigOverride,
   calendarLocationsProvider.overrideWithValue(AppRoutes.calendarLocations),
   notesLocationsProvider.overrideWithValue(AppRoutes.notesLocations),

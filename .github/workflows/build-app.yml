@@ -48,10 +48,10 @@ on:
         required: false
         default: false
         type: boolean
-      desktop_updates:
-        description: "Publish a signed update manifest for the desktop updater"
+      updates:
+        description: "Publish a signed update manifest for the in-app updater (desktop and GitHub APKs)"
         required: false
-        default: false
+        default: true
         type: boolean
       make_latest:
         required: false
@@ -73,6 +73,7 @@ jobs:
       tag: ${{ steps.info.outputs.tag }}
       flutter_version: ${{ steps.info.outputs.flutter_version }}
       build_number: ${{ steps.info.outputs.build_number }}
+      update_defines: ${{ steps.info.outputs.update_defines }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4.1.1
@@ -125,6 +126,7 @@ jobs:
             # Offset keeps build numbers above those from the old build.yml workflow (last run #69),
             # since run_number restarted when it was split into per-app workflows.
             echo "build_number=$((GITHUB_RUN_NUMBER + 100))"
+            echo "update_defines=--dart-define=POLDER_CHANNEL=$CHANNEL --dart-define=POLDER_BUILD=$((GITHUB_RUN_NUMBER + 100))"
           } >> "$GITHUB_OUTPUT"
           echo "$APP $VERSION ($BUILD_TYPE)"
 
@@ -184,11 +186,15 @@ jobs:
         if: needs.info.outputs.build_type == 'development'
         run: flutter build apk --debug --split-per-abi --build-number=${{ needs.info.outputs.build_number }}
 
+      # Only the APKs published on GitHub update themselves; the Play Store bundle is updated by the store.
       - name: Build Android APK and AAB
         if: needs.info.outputs.build_type != 'development'
         run: |
-          flutter build apk --release --split-per-abi --build-number=${{ needs.info.outputs.build_number }}
-          flutter build appbundle --release --build-number=${{ needs.info.outputs.build_number }}
+          flutter build apk --release --split-per-abi --build-number=${{ needs.info.outputs.build_number }} \
+            ${{ needs.info.outputs.update_defines }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }} \
+            --dart-define=POLDER_SIDELOAD=true -Ppolder.sideload=true
+          flutter build appbundle --release --build-number=${{ needs.info.outputs.build_number }} \
+            ${{ needs.info.outputs.update_defines }}
 
       - name: Collect Android artifacts
         env:
@@ -231,7 +237,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows EXE
-        run: flutter build windows --build-number=${{ needs.info.outputs.build_number }} --dart-define=POLDER_CHANNEL=${{ needs.info.outputs.channel }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
+        run: flutter build windows --build-number=${{ needs.info.outputs.build_number }} ${{ needs.info.outputs.update_defines }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
 
       - name: Compile Inno Setup installer
         uses: Minionguyjpro/Inno-Setup-Action@v1.2.2
@@ -335,7 +341,7 @@ jobs:
           git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64)"
 
       - name: Build macOS app
-        run: flutter build macos --build-number=${{ needs.info.outputs.build_number }} --dart-define=POLDER_CHANNEL=${{ needs.info.outputs.channel }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
+        run: flutter build macos --build-number=${{ needs.info.outputs.build_number }} ${{ needs.info.outputs.update_defines }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
 
       - name: Install dmgbuild
         run: |
@@ -407,7 +413,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Linux app
-        run: flutter build linux --release --build-number=${{ needs.info.outputs.build_number }} --dart-define=POLDER_CHANNEL=${{ needs.info.outputs.channel }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
+        run: flutter build linux --release --build-number=${{ needs.info.outputs.build_number }} ${{ needs.info.outputs.update_defines }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
 
       - name: Fix RPATH
         run: |
@@ -476,6 +482,7 @@ jobs:
           cat > client/flatpak/build.env <<EOF
           BUILD_NUMBER=${{ needs.info.outputs.build_number }}
           POLDER_CHANNEL=${{ needs.info.outputs.channel }}
+          POLDER_BUILD=${{ needs.info.outputs.build_number }}
           POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
           EOF
 
@@ -727,7 +734,7 @@ jobs:
           ls -l release
 
       - name: Write update manifest
-        if: inputs.desktop_updates
+        if: inputs.updates
         working-directory: release
         run: |
           ../scripts/update-manifest.sh \
@@ -735,9 +742,12 @@ jobs:
             "$VERSION" \
             ${{ needs.info.outputs.build_number }} \
             "$TAG" \
-            "$ASSET_PREFIX-macOS-$VERSION.zip" \
-            "$ASSET_PREFIX-Windows-$VERSION-Setup.exe" \
-            "$ASSET_PREFIX-Linux-$VERSION.AppImage"
+            "macos=$ASSET_PREFIX-macOS-$VERSION.zip" \
+            "windows=$ASSET_PREFIX-Windows-$VERSION-Setup.exe" \
+            "linux=$ASSET_PREFIX-Linux-$VERSION.AppImage" \
+            "android-arm64-v8a=$ASSET_PREFIX-Android-$VERSION-arm64-v8a.apk" \
+            "android-armeabi-v7a=$ASSET_PREFIX-Android-$VERSION-armeabi-v7a.apk" \
+            "android-x86_64=$ASSET_PREFIX-Android-$VERSION-x86_64.apk"
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
 

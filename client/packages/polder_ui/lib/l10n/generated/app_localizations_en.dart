@@ -3162,7 +3162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatesAutomatic => 'Install updates automatically';
 
   @override
-  String get updatesAutomaticHint => 'Download new versions in the background and install them when Polder quits';
+  String get updatesAutomaticHint => 'Download new versions in the background so they are ready to install';
 
   @override
   String get updatesNightly => 'Receive nightly builds';
@@ -3177,7 +3177,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatesChecking => 'Checking for updates…';
 
   @override
-  String get updatesUpToDate => 'Polder is up to date';
+  String get updatesUpToDate => 'You have the latest version';
 
   @override
   String get updatesFailed => 'Couldn\'t check for updates';
@@ -3199,7 +3199,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String updatesReady(String version, int build) {
-    return 'Version $version ($build) installs when Polder quits';
+    return 'Version $version ($build) installs when the app quits';
+  }
+
+  @override
+  String updatesReadyToInstall(String version, int build) {
+    return 'Version $version ($build) is ready to install';
   }
 
   @override

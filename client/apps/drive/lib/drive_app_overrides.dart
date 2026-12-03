@@ -28,8 +28,10 @@ import "package:polder_ui/widgets/navigation/sidebar_account.dart";
 import "package:polder_drive_app/providers/drive_search_destinations.dart";
 import "package:polder_drive_app/routes/drive_app_router.dart";
 import "package:polder_drive_app/routes/drive_app_routes.dart";
+import "package:polder_update/update_source.dart";
 
 final List<Override> driveAppOverrides = [
+  updateSourceProvider.overrideWithValue(UpdateSource.drive),
   polderUiConfigProvider.overrideWithValue(
     const PolderUiConfig(
       afterSignIn: _afterSignIn,

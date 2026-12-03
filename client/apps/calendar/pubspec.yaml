@@ -23,6 +23,8 @@ dependencies:
     path: ../../packages/polder_calendar
   polder_core:
     path: ../../packages/polder_core
+  polder_update:
+    path: ../../packages/polder_update
   polder_ui:
     path: ../../packages/polder_ui
   polder_window:

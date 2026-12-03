@@ -5549,7 +5549,7 @@ abstract class AppLocalizations {
   /// No description provided for @updatesAutomaticHint.
   ///
   /// In en, this message translates to:
-  /// **'Download new versions in the background and install them when Polder quits'**
+  /// **'Download new versions in the background so they are ready to install'**
   String get updatesAutomaticHint;
 
   /// No description provided for @updatesNightly.
@@ -5579,7 +5579,7 @@ abstract class AppLocalizations {
   /// No description provided for @updatesUpToDate.
   ///
   /// In en, this message translates to:
-  /// **'Polder is up to date'**
+  /// **'You have the latest version'**
   String get updatesUpToDate;
 
   /// No description provided for @updatesFailed.
@@ -5609,8 +5609,14 @@ abstract class AppLocalizations {
   /// No description provided for @updatesReady.
   ///
   /// In en, this message translates to:
-  /// **'Version {version} ({build}) installs when Polder quits'**
+  /// **'Version {version} ({build}) installs when the app quits'**
   String updatesReady(String version, int build);
+
+  /// No description provided for @updatesReadyToInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build}) is ready to install'**
+  String updatesReadyToInstall(String version, int build);
 
   /// No description provided for @updatesRestart.
   ///

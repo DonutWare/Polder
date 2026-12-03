@@ -23,9 +23,6 @@ class SyncTray extends StatelessWidget {
     this.findEntries = const [],
     this.appEntries = const [],
     this.refreshOn = const [],
-    this.beforeQuit,
-    this.restartRequested,
-    this.onRestartCancelled,
     super.key,
   });
 
@@ -38,9 +35,6 @@ class SyncTray extends StatelessWidget {
   final List<TrayEntry> findEntries;
   final List<TrayEntry> appEntries;
   final List<ProviderListenable<Object?>> refreshOn;
-  final Future<void> Function({required bool restart})? beforeQuit;
-  final ProviderListenable<bool>? restartRequested;
-  final VoidCallback? onRestartCancelled;
 
   @override
   Widget build(BuildContext context) => child;

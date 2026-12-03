@@ -70,6 +70,8 @@ dependencies:
     path: ../polder_core
   polder_notes:
     path: ../polder_notes
+  polder_update:
+    path: ../polder_update
   polder_ui:
     path: ../polder_ui
   polder_window:

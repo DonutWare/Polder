@@ -9,6 +9,7 @@ import "package:polder_calendar/providers/calendar/week_layout_provider.dart";
 import "package:polder_calendar_app/routes/calendar_app_router.dart";
 import "package:polder_ui/providers/notifications/notification_providers.dart";
 import "package:polder_ui/widgets/app/standalone_app.dart";
+import "package:polder_update/widgets/update_lifecycle.dart";
 
 class CalendarApp extends ConsumerWidget {
   const CalendarApp({super.key});
@@ -23,7 +24,10 @@ class CalendarApp extends ConsumerWidget {
       title: (localized) => localized.navCalendar,
       router: ref.watch(calendarRouterProvider),
       localizationsDelegates: const [CalendarLocalizations.delegate],
-      wrap: (child) => WeekLayoutScope(layout: weekLayout, child: child),
+      wrap: (child) => UpdateLifecycle(
+        handleQuit: true,
+        child: WeekLayoutScope(layout: weekLayout, child: child),
+      ),
     );
   }
 }

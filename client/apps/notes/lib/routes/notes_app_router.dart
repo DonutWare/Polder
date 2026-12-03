@@ -14,6 +14,7 @@ import "package:polder_ui/l10n/generated/app_localizations.dart";
 import "package:polder_ui/routes/standalone_router.dart";
 import "package:polder_ui/routes/up_scope.dart";
 import "package:polder_ui/screens/settings/standalone_settings_screen.dart";
+import "package:polder_update/widgets/update_settings_group.dart";
 
 final notesRouterProvider = Provider<GoRouter>(
   (ref) => createStandaloneRouter(
@@ -33,6 +34,7 @@ final notesRouterProvider = Provider<GoRouter>(
     railFooter: (location) => SettingsRailTile(location: location),
     sheetItems: (location) => NotesNavigationSheetItems(location: location),
     sidebarWidth: 320,
+    settingsGroups: const [UpdateSettingsGroup()],
     fullScreenRoutes: [
       GoRoute(
         path: NotesAppRoutes.media,

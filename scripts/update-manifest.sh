@@ -5,22 +5,26 @@ channel=${1:?channel}
 version=${2:?version}
 build=${3:?build number}
 tag=${4:?release tag}
-macos=${5:?macOS zip}
-windows=${6:?Windows setup}
-linux=${7:?Linux AppImage}
+shift 4
+[ $# -gt 0 ] || { echo "no <target>=<file> assets given" >&2; exit 1; }
 
 if [ -z "${UPDATE_SIGNING_KEY:-}" ]; then
-  echo "UPDATE_SIGNING_KEY is not set; desktop clients can't verify an unsigned update manifest" >&2
+  echo "UPDATE_SIGNING_KEY is not set; clients can't verify an unsigned update manifest" >&2
   exit 1
 fi
 
-asset() {
-  jq -n \
-    --arg name "$(basename "$1")" \
-    --arg sha256 "$(openssl dgst -sha256 -r "$1" | cut -d ' ' -f1)" \
-    --argjson size "$(wc -c < "$1" | tr -d ' ')" \
-    '{name: $name, sha256: $sha256, size: $size}'
-}
+assets='{}'
+for pair in "$@"; do
+  target=${pair%%=*}
+  file=${pair#*=}
+  [ -f "$file" ] || { echo "missing $target asset $file" >&2; exit 1; }
+  assets=$(jq \
+    --arg target "$target" \
+    --arg name "$(basename "$file")" \
+    --arg sha256 "$(openssl dgst -sha256 -r "$file" | cut -d ' ' -f1)" \
+    --argjson size "$(wc -c < "$file" | tr -d ' ')" \
+    '. + {($target): {name: $name, sha256: $sha256, size: $size}}' <<< "$assets")
+done
 
 jq -n \
   --arg channel "$channel" \
@@ -29,11 +33,9 @@ jq -n \
   --arg tag "$tag" \
   --arg commit "${GITHUB_SHA:-}" \
   --arg notesUrl "https://github.com/DonutWare/Polder/releases/tag/$tag" \
-  --argjson macos "$(asset "$macos")" \
-  --argjson windows "$(asset "$windows")" \
-  --argjson linux "$(asset "$linux")" \
+  --argjson assets "$assets" \
   '{channel: $channel, version: $version, build: $build, tag: $tag, commit: $commit, notesUrl: $notesUrl,
-    assets: {macos: $macos, windows: $windows, linux: $linux}}' > update.json
+    assets: $assets}' > update.json
 
 key=$(mktemp)
 trap 'rm -f "$key"' EXIT

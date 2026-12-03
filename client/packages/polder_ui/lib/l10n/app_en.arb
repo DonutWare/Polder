@@ -1813,12 +1813,12 @@
 	"bitrateLabel": "Bitrate",
 	"updates": "Updates",
 	"updatesAutomatic": "Install updates automatically",
-	"updatesAutomaticHint": "Download new versions in the background and install them when Polder quits",
+	"updatesAutomaticHint": "Download new versions in the background so they are ready to install",
 	"updatesNightly": "Receive nightly builds",
 	"updatesNightlyHint": "Get the newest development builds early; they may contain bugs",
 	"updatesCheck": "Check for updates",
 	"updatesChecking": "Checking for updates…",
-	"updatesUpToDate": "Polder is up to date",
+	"updatesUpToDate": "You have the latest version",
 	"updatesFailed": "Couldn't check for updates",
 	"updatesInstallFailed": "Couldn't install version {version} ({build})",
 	"@updatesInstallFailed": {
@@ -1850,8 +1850,19 @@
 			}
 		}
 	},
-	"updatesReady": "Version {version} ({build}) installs when Polder quits",
+	"updatesReady": "Version {version} ({build}) installs when the app quits",
 	"@updatesReady": {
+		"placeholders": {
+			"version": {
+				"type": "String"
+			},
+			"build": {
+				"type": "int"
+			}
+		}
+	},
+	"updatesReadyToInstall": "Version {version} ({build}) is ready to install",
+	"@updatesReadyToInstall": {
 		"placeholders": {
 			"version": {
 				"type": "String"

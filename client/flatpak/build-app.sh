@@ -7,6 +7,7 @@ ICON=${3:?icon path inside the app directory}
 APP_ID=${FLATPAK_ID:?run through flatpak-builder}
 BUILD_NUMBER=1
 POLDER_CHANNEL=dev
+POLDER_BUILD=0
 POLDER_UPDATE_PUBLIC_KEY=
 [ -f flatpak/build.env ] && . flatpak/build.env
 
@@ -24,6 +25,7 @@ cd "apps/$APP"
 flutter build linux --release \
   --build-number="$BUILD_NUMBER" \
   --dart-define=POLDER_CHANNEL="$POLDER_CHANNEL" \
+  --dart-define=POLDER_BUILD="$POLDER_BUILD" \
   --dart-define=POLDER_UPDATE_PUBLIC_KEY="$POLDER_UPDATE_PUBLIC_KEY"
 
 mkdir -p "/app/$BINARY" /app/bin

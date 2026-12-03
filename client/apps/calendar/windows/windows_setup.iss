@@ -46,8 +46,14 @@ Name: "{autodesktop}\Polder Calendar"; Filename: "{app}\polder_calendar.exe"; Ta
 
 [Run]
 Filename: "{app}\polder_calendar.exe"; Description: "{cm:LaunchProgram,Polder Calendar}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\polder_calendar.exe"; Flags: nowait; Check: RelaunchAfterUpdate
 
 [Code]
+function RelaunchAfterUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   case CurUninstallStep of

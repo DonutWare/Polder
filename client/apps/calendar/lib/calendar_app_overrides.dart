@@ -6,8 +6,10 @@ import "package:polder_calendar_app/routes/calendar_app_routes.dart";
 import "package:polder_core/providers/calendar/calendar_source_providers.dart";
 import "package:polder_ui/polder_ui_config.dart";
 import "package:polder_ui/widgets/navigation/sidebar_account.dart";
+import "package:polder_update/update_source.dart";
 
 final List<Override> calendarAppOverrides = [
+  updateSourceProvider.overrideWithValue(UpdateSource.calendar),
   polderUiConfigProvider.overrideWithValue(
     const PolderUiConfig(
       afterSignIn: _afterSignIn,

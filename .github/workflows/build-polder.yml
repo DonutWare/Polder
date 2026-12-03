@@ -56,6 +56,5 @@ jobs:
       nightly_tag: nightly
       web: true
       docker: true
-      desktop_updates: true
       make_latest: true
       play_store: true
