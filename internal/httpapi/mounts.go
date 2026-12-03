@@ -424,7 +424,7 @@ func (a *API) deleteMounted(ctx context.Context, at mountedPath, baseRev int64) 
 	return a.spaceDelete(ctx, access, at.relative, baseRev)
 }
 
-func (a *API) previewMounted(ctx context.Context, at mountedPath, size previewSize) (*previewOutput, error) {
+func (a *API) previewMounted(ctx context.Context, at mountedPath, size previewSize, version ContentVersion) (*previewOutput, error) {
 	if at.federated() {
 		return nil, apperr.NotFound("no preview available")
 	}
@@ -432,7 +432,7 @@ func (a *API) previewMounted(ctx context.Context, at mountedPath, size previewSi
 	if err != nil {
 		return nil, err
 	}
-	return a.spacePreview(ctx, access, at.relative, size)
+	return a.spacePreview(ctx, access, at.relative, size, version)
 }
 
 func (a *API) respondMounted(ctx context.Context, at mountedPath) (*jsonBody[files.Entry], error) {

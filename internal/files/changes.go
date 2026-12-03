@@ -68,10 +68,10 @@ func (s *Service) Changes(ctx context.Context, userID, cursor int64, limit int) 
 func scanChangeRow(rows *sql.Rows) (Change, bool, error) {
 	var change Change
 	var fileID, id, userID, size, mtimeNanos, rev sql.NullInt64
-	var fromPath, filePath, name, hash, mime, metaJSON, previewState, textState sql.NullString
+	var fromPath, filePath, name, hash, mime, metaJSON, previewState, textState, previewID sql.NullString
 	var isDir sql.NullBool
 	err := rows.Scan(&change.Seq, &change.Type, &change.Path, &fromPath, &fileID,
-		&id, &userID, &filePath, &name, &isDir, &size, &mtimeNanos, &hash, &rev, &mime, &metaJSON, &previewState, &textState)
+		&id, &userID, &filePath, &name, &isDir, &size, &mtimeNanos, &hash, &rev, &mime, &metaJSON, &previewState, &textState, &previewID)
 	if err != nil {
 		return Change{}, false, err
 	}
@@ -87,6 +87,7 @@ func scanChangeRow(rows *sql.Rows) (Change, bool, error) {
 		ID: id.Int64, UserID: userID.Int64, Path: filePath.String, Name: name.String, IsDir: isDir.Bool,
 		Size: size.Int64, Mtime: time.Unix(0, mtimeNanos.Int64).UTC(), Hash: hash.String, Rev: rev.Int64,
 		Mime: mime.String, PreviewState: PreviewState(previewState.String), TextState: TextState(textState.String), Meta: decodeMeta(metaJSON.String),
+		PreviewID: previewID.String,
 	}
 	change.Entry = &entry
 	return change, true, nil

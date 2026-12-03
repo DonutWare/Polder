@@ -21,11 +21,12 @@ abstract class TrashItem with _$TrashItem {
     @Default("") String mime,
     @Default("") String hash,
     @Default(PreviewState.none) PreviewState previewState,
+    @Default("") String previewId,
     required DateTime deletedAt,
     DateTime? expiresAt,
   }) = _TrashItem;
 
-  bool get hasPreview => previewState == PreviewState.ready;
+  bool get hasPreview => previewState == PreviewState.ready && previewId.isNotEmpty;
 }
 
 @freezed

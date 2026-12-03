@@ -7,14 +7,18 @@ part "file_version.freezed.dart";
 
 @freezed
 abstract class FileVersion with _$FileVersion {
+  const FileVersion._();
+
   const factory FileVersion({
     required int id,
     @Default(0) int size,
     @Default("") String hash,
     required DateTime modifiedAt,
     required DateTime replacedAt,
-    @Default(false) bool hasPreview,
+    @Default("") String previewId,
   }) = _FileVersion;
+
+  bool get hasPreview => previewId.isNotEmpty;
 }
 
 @freezed

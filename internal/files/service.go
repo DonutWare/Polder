@@ -90,6 +90,12 @@ func (s *Service) HashesInUse(ctx context.Context) (map[string]bool, error) {
 	return inUse, rows.Err()
 }
 
+func (s *Service) RemoveUnusedPreviewIDs(ctx context.Context) error {
+	_, err := s.db.ExecContext(ctx, `DELETE FROM previews WHERE hash NOT IN
+		(SELECT hash FROM files UNION SELECT hash FROM trash UNION SELECT hash FROM file_versions)`)
+	return err
+}
+
 func (s *Service) Disk() *storage.Disk { return s.disk }
 
 func (s *Service) inTransaction(ctx context.Context, work func(tx *sql.Tx) error) error {

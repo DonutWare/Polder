@@ -1441,6 +1441,10 @@
           "path": {
             "type": "string"
           },
+          "previewId": {
+            "description": "Changes whenever the preview is rendered again; ask for the preview with it as v to have it cached for good",
+            "type": "string"
+          },
           "previewState": {
             "enum": [
               "none",
@@ -5657,6 +5661,10 @@
             "description": "Where the item was when it was deleted, and where a restore puts it back",
             "type": "string"
           },
+          "previewId": {
+            "description": "Changes whenever the preview is rendered again",
+            "type": "string"
+          },
           "previewState": {
             "enum": [
               "none",
@@ -6267,6 +6275,10 @@
           "modifiedAt": {
             "description": "When this content was saved",
             "format": "date-time",
+            "type": "string"
+          },
+          "previewId": {
+            "description": "Set while a preview of this content exists; changes whenever it is rendered again",
             "type": "string"
           },
           "replacedAt": {
@@ -13713,6 +13725,16 @@
         "operationId": "downloadFile",
         "parameters": [
           {
+            "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+            "explode": false,
+            "in": "query",
+            "name": "v",
+            "schema": {
+              "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+              "type": "string"
+            }
+          },
+          {
             "description": "Path inside the user's storage, such as /Photos/cat.jpg",
             "explode": false,
             "in": "query",
@@ -14225,6 +14247,16 @@
         "operationId": "previewFile",
         "parameters": [
           {
+            "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+            "explode": false,
+            "in": "query",
+            "name": "v",
+            "schema": {
+              "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+              "type": "string"
+            }
+          },
+          {
             "explode": false,
             "in": "query",
             "name": "path",
@@ -14676,6 +14708,16 @@
       "get": {
         "operationId": "previewFileVersion",
         "parameters": [
+          {
+            "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+            "explode": false,
+            "in": "query",
+            "name": "v",
+            "schema": {
+              "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "versionID",
@@ -16677,6 +16719,16 @@
         "operationId": "previewPublicLinkFile",
         "parameters": [
           {
+            "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+            "explode": false,
+            "in": "query",
+            "name": "v",
+            "schema": {
+              "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+              "type": "string"
+            }
+          },
+          {
             "in": "path",
             "name": "code",
             "required": true,
@@ -16778,6 +16830,77 @@
           }
         },
         "summary": "Get a thumbnail (JPEG, or PNG when it has transparency) of a file inside a share link",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/links/{code}/stat": {
+      "get": {
+        "operationId": "statPublicLinkFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Path inside the link; / or empty is the linked item itself",
+            "explode": false,
+            "in": "query",
+            "name": "path",
+            "schema": {
+              "description": "Path inside the link; / or empty is the linked item itself",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The token from unlocking, for requests that cannot send headers",
+            "explode": false,
+            "in": "query",
+            "name": "token",
+            "schema": {
+              "description": "The token from unlocking, for requests that cannot send headers",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The token from unlocking",
+            "in": "header",
+            "name": "X-Polder-Share-Token",
+            "schema": {
+              "description": "The token from unlocking",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "Get one file or folder inside a share link, or an image a note in it shows",
         "tags": [
           "public"
         ]
@@ -18370,6 +18493,16 @@
             }
           },
           {
+            "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+            "explode": false,
+            "in": "query",
+            "name": "v",
+            "schema": {
+              "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+              "type": "string"
+            }
+          },
+          {
             "explode": false,
             "in": "query",
             "name": "path",
@@ -19637,6 +19770,16 @@
       "get": {
         "operationId": "previewTrashItem",
         "parameters": [
+          {
+            "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+            "explode": false,
+            "in": "query",
+            "name": "v",
+            "schema": {
+              "description": "The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "itemID",

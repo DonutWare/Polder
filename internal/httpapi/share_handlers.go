@@ -147,7 +147,7 @@ func (a *API) previewShareFile(ctx context.Context, input *sharePreviewInput) (*
 	if err != nil {
 		return nil, err
 	}
-	return a.spacePreview(ctx, access, input.Path, input.Size)
+	return a.spacePreview(ctx, access, input.Path, input.Size, input.ContentVersion)
 }
 
 func (a *API) downloadShareArchive(ctx context.Context, input *sharePathQuery) (*attachmentOutput, error) {

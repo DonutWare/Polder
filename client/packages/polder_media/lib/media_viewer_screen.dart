@@ -119,7 +119,16 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Sing
     final items = _items;
     final index = items.indexWhere((candidate) => candidate.path == item.path);
     for (var i = math.max(0, index - _neighbourRange); i <= math.min(items.length - 1, index + _neighbourRange); i++) {
-      unawaited(ref.read(posterProviderFor(items[i], widget.space).future).then<void>((_) {}, onError: (_) {}));
+      unawaited(_precachePoster(items[i]));
+    }
+  }
+
+  Future<void> _precachePoster(FileEntry item) async {
+    try {
+      final poster = await ref.read(mediaPosterProvider((item, widget.space)).future);
+      if (poster != null && mounted) await precacheImage(poster.image, context, onError: (_, _) {});
+    } on Object {
+      return;
     }
   }
 

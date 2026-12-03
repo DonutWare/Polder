@@ -6,6 +6,8 @@ import "package:flutter/painting.dart";
 class NoteImageProvider extends ImageProvider<NoteImageProvider> {
   const NoteImageProvider({required this.identity, required this.load});
 
+  NoteImageProvider.failing(Object error) : identity = "failing|$error", load = (() => Future.error(error));
+
   final String identity;
   final Future<Uint8List> Function() load;
 

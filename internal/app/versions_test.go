@@ -27,6 +27,7 @@ type versionListing struct {
 		ModifiedAt time.Time `json:"modifiedAt"`
 		ReplacedAt time.Time `json:"replacedAt"`
 		HasPreview bool      `json:"hasPreview"`
+		PreviewID  string    `json:"previewId"`
 	} `json:"versions"`
 	Retention versionRetention `json:"retention"`
 }

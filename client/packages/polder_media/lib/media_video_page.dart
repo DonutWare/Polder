@@ -14,6 +14,7 @@ import "package:polder_ui/util/adaptive_layout/adaptive_layout.dart";
 import "package:polder_ui/util/api_error_localization.dart";
 import "package:polder_ui/util/localization_helper.dart";
 import "package:polder_ui/widgets/shared/loading_indicator.dart";
+import "package:polder_ui/widgets/shared/server_network_image.dart";
 
 class MediaVideoPage extends ConsumerStatefulWidget {
   const MediaVideoPage({
@@ -130,7 +131,7 @@ class _MediaVideoPageState extends ConsumerState<MediaVideoPage> {
 
   @override
   Widget build(BuildContext context) {
-    final poster = ref.watch(posterProviderFor(widget.entry, widget.space)).value;
+    final poster = ref.watch(mediaPosterProvider((widget.entry, widget.space))).value;
     final controller = _controller;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -138,7 +139,7 @@ class _MediaVideoPageState extends ConsumerState<MediaVideoPage> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (poster != null) Image.memory(poster, fit: BoxFit.contain, gaplessPlayback: true),
+          if (poster != null) ServerNetworkImage(source: poster, fit: BoxFit.contain),
           if (controller != null) Video(controller: controller, controls: null, fill: Colors.transparent),
           if (_error != null)
             MediaFailure(

@@ -9,23 +9,47 @@ import "package:iconsax_plus/iconsax_plus.dart";
 
 import "package:polder_core/models/file_entry.dart";
 import "package:polder_core/models/file_space.dart";
-import "package:polder_core/models/thumbnail_request.dart";
 import "package:polder_ui/providers/appearance/appearance_provider.dart";
 import "package:polder_core/providers/branding/branding_provider.dart";
-import "package:polder_core/providers/browser/thumbnail_provider.dart";
-import "package:polder_core/providers/sharing/file_space_providers.dart";
+import "package:polder_core/providers/images/server_image_providers.dart";
+import "package:polder_core/providers/offline/offline_storage_provider.dart";
+import "package:polder_core/services/images/server_image_cache.dart";
 import "package:polder_ui/theme/app_theme.dart";
 import "package:polder_ui/util/localization_helper.dart";
 import "package:polder_ui/widgets/shared/message_view.dart";
 
 const _posterSize = 512;
 
-ThumbnailRequest mediaPoster(FileEntry entry) =>
-    ThumbnailRequest.file(path: entry.path, rev: entry.rev, size: _posterSize);
+typedef MediaOriginal = ({Uint8List? offlineCopy, ServerImageSource? remote});
 
-FutureProvider<Uint8List?> posterProviderFor(FileEntry entry, FileSpace? space) => space == null
-    ? thumbnailProvider(mediaPoster(entry))
-    : spaceThumbnailProvider((SpaceLocation(space: space, path: entry.path), _posterSize));
+final mediaPosterProvider = FutureProvider.autoDispose.family<ServerImageSource?, (FileEntry, FileSpace?)>((
+  ref,
+  request,
+) async {
+  final (entry, space) = request;
+  if (!entry.hasPreview) return null;
+  if (space != null) return ref.watch(spaceImageProvider((space, entry, _posterSize)).future);
+  return ref.watch(serverImageAccessProvider)?.filePreview(entry, size: _posterSize);
+});
+
+final mediaOriginalProvider = FutureProvider.autoDispose.family<MediaOriginal, (FileEntry, FileSpace?)>((
+  ref,
+  request,
+) async {
+  final (entry, space) = request;
+  if (space != null) {
+    return (offlineCopy: null, remote: await ref.watch(spaceImageProvider((space, entry, null)).future));
+  }
+  final images = ref.watch(serverImageAccessProvider);
+  if (images == null) throw StateError("No account is signed in");
+  final remote = images.fileContent(entry);
+  final offlineCopy = await (await ref.watch(offlineFilesProvider.future)).readMatching(entry);
+  return offlineCopy == null ? (offlineCopy: null, remote: remote) : (offlineCopy: offlineCopy, remote: null);
+});
+
+final mediaStaleCopyProvider = FutureProvider.autoDispose.family<Uint8List?, FileEntry>(
+  (ref, entry) async => (await ref.watch(offlineFilesProvider.future)).read(entry.path),
+);
 
 class MediaViewerTheme extends ConsumerWidget {
   const MediaViewerTheme({required this.child, super.key});

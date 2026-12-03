@@ -3310,12 +3310,14 @@ abstract class Polder extends ChopperService {
   });
 
   ///Download a file; supports Range and conditional requests
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param path Path inside the user's storage, such as /Photos/cat.jpg
   ///@param Range Byte range to send, such as bytes=0-1023
   ///@param If-Match Fail with 412 unless the file still has this ETag
   ///@param If-None-Match Answer 304 if the file still has this ETag
   ///@param purpose Why the content is fetched: only download is recorded as activity, view and cache are not
   Future<chopper.Response<Stream<List<int>>>> downloadFile({
+    String? v,
     String? path,
     String? range,
     String? ifMatch,
@@ -3323,6 +3325,7 @@ abstract class Polder extends ChopperService {
     enums.ApiV1FilesContentGetPurpose? purpose,
   }) {
     return _downloadFile(
+      v: v,
       path: path,
       range: range?.toString(),
       ifMatch: ifMatch?.toString(),
@@ -3332,6 +3335,7 @@ abstract class Polder extends ChopperService {
   }
 
   ///Download a file; supports Range and conditional requests
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param path Path inside the user's storage, such as /Photos/cat.jpg
   ///@param Range Byte range to send, such as bytes=0-1023
   ///@param If-Match Fail with 412 unless the file still has this ETag
@@ -3339,6 +3343,7 @@ abstract class Polder extends ChopperService {
   ///@param purpose Why the content is fetched: only download is recorded as activity, view and cache are not
   @GET(path: '/api/v1/files/content')
   Future<chopper.Response<Stream<List<int>>>> _downloadFile({
+    @Query('v') String? v,
     @Query('path') String? path,
     @Header('Range') String? range,
     @Header('If-Match') String? ifMatch,
@@ -3530,17 +3535,24 @@ abstract class Polder extends ChopperService {
   });
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of an image, video or document
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param path
   ///@param size Thumbnail width and height in pixels
-  Future<chopper.Response<Stream<List<int>>>> previewFile({String? path, enums.ApiV1FilesPreviewGetSize? size}) {
-    return _previewFile(path: path, size: size?.value?.toString());
+  Future<chopper.Response<Stream<List<int>>>> previewFile({
+    String? v,
+    String? path,
+    enums.ApiV1FilesPreviewGetSize? size,
+  }) {
+    return _previewFile(v: v, path: path, size: size?.value?.toString());
   }
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of an image, video or document
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param path
   ///@param size Thumbnail width and height in pixels
   @GET(path: '/api/v1/files/preview')
   Future<chopper.Response<Stream<List<int>>>> _previewFile({
+    @Query('v') String? v,
     @Query('path') String? path,
     @Query('size') String? size,
     @chopper.Tag()
@@ -3705,20 +3717,24 @@ abstract class Polder extends ChopperService {
   });
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of an earlier version
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param versionID
   ///@param size Thumbnail width and height in pixels
   Future<chopper.Response<Stream<List<int>>>> previewFileVersion({
+    String? v,
     required int? versionID,
     enums.ApiV1FilesVersionsVersionIDPreviewGetSize? size,
   }) {
-    return _previewFileVersion(versionID: versionID, size: size?.value?.toString());
+    return _previewFileVersion(v: v, versionID: versionID, size: size?.value?.toString());
   }
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of an earlier version
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param versionID
   ///@param size Thumbnail width and height in pixels
   @GET(path: '/api/v1/files/versions/{versionID}/preview')
   Future<chopper.Response<Stream<List<int>>>> _previewFileVersion({
+    @Query('v') String? v,
     @Path('versionID') required int? versionID,
     @Query('size') String? size,
     @chopper.Tag()
@@ -4606,12 +4622,14 @@ abstract class Polder extends ChopperService {
   });
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of a file inside a share link
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param code
   ///@param path
   ///@param token The token from unlocking, for requests that cannot send headers
   ///@param X-Polder-Share-Token The token from unlocking
   ///@param size Thumbnail width and height in pixels
   Future<chopper.Response<Stream<List<int>>>> previewPublicLinkFile({
+    String? v,
     required String? code,
     String? path,
     String? token,
@@ -4619,6 +4637,7 @@ abstract class Polder extends ChopperService {
     enums.ApiV1PublicLinksCodePreviewGetSize? size,
   }) {
     return _previewPublicLinkFile(
+      v: v,
       code: code,
       path: path,
       token: token,
@@ -4628,6 +4647,7 @@ abstract class Polder extends ChopperService {
   }
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of a file inside a share link
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param code
   ///@param path
   ///@param token The token from unlocking, for requests that cannot send headers
@@ -4635,6 +4655,7 @@ abstract class Polder extends ChopperService {
   ///@param size Thumbnail width and height in pixels
   @GET(path: '/api/v1/public/links/{code}/preview')
   Future<chopper.Response<Stream<List<int>>>> _previewPublicLinkFile({
+    @Query('v') String? v,
     @Path('code') required String? code,
     @Query('path') String? path,
     @Query('token') String? token,
@@ -4645,6 +4666,46 @@ abstract class Polder extends ChopperService {
       description: '',
       summary: 'Get a thumbnail (JPEG, or PNG when it has transparency) of a file inside a share link',
       operationId: 'previewPublicLinkFile',
+      consumes: [],
+      produces: [],
+      security: [],
+      tags: ["public"],
+      deprecated: false,
+    ),
+  });
+
+  ///Get one file or folder inside a share link, or an image a note in it shows
+  ///@param code
+  ///@param path Path inside the link; / or empty is the linked item itself
+  ///@param token The token from unlocking, for requests that cannot send headers
+  ///@param X-Polder-Share-Token The token from unlocking
+  Future<chopper.Response<Entry>> statPublicLinkFile({
+    required String? code,
+    String? path,
+    String? token,
+    String? xPolderShareToken,
+  }) {
+    generatedMapping.putIfAbsent(Entry, () => Entry.fromJsonFactory);
+
+    return _statPublicLinkFile(code: code, path: path, token: token, xPolderShareToken: xPolderShareToken?.toString());
+  }
+
+  ///Get one file or folder inside a share link, or an image a note in it shows
+  ///@param code
+  ///@param path Path inside the link; / or empty is the linked item itself
+  ///@param token The token from unlocking, for requests that cannot send headers
+  ///@param X-Polder-Share-Token The token from unlocking
+  @GET(path: '/api/v1/public/links/{code}/stat')
+  Future<chopper.Response<Entry>> _statPublicLinkFile({
+    @Path('code') required String? code,
+    @Query('path') String? path,
+    @Query('token') String? token,
+    @Header('X-Polder-Share-Token') String? xPolderShareToken,
+    @chopper.Tag()
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary: 'Get one file or folder inside a share link, or an image a note in it shows',
+      operationId: 'statPublicLinkFile',
       consumes: [],
       produces: [],
       security: [],
@@ -5362,23 +5423,27 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of a file inside a share
   ///@param shareID
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param path
   ///@param size Thumbnail width and height in pixels
   Future<chopper.Response<Stream<List<int>>>> previewShareFile({
     required int? shareID,
+    String? v,
     String? path,
     enums.ApiV1SharesShareIDPreviewGetSize? size,
   }) {
-    return _previewShareFile(shareID: shareID, path: path, size: size?.value?.toString());
+    return _previewShareFile(shareID: shareID, v: v, path: path, size: size?.value?.toString());
   }
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of a file inside a share
   ///@param shareID
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param path
   ///@param size Thumbnail width and height in pixels
   @GET(path: '/api/v1/shares/{shareID}/preview')
   Future<chopper.Response<Stream<List<int>>>> _previewShareFile({
     @Path('shareID') required int? shareID,
+    @Query('v') String? v,
     @Query('path') String? path,
     @Query('size') String? size,
     @chopper.Tag()
@@ -5910,20 +5975,24 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
   });
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of a deleted image, video or document
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param itemID
   ///@param size Thumbnail width and height in pixels
   Future<chopper.Response<Stream<List<int>>>> previewTrashItem({
+    String? v,
     required int? itemID,
     enums.ApiV1TrashItemIDPreviewGetSize? size,
   }) {
-    return _previewTrashItem(itemID: itemID, size: size?.value?.toString());
+    return _previewTrashItem(v: v, itemID: itemID, size: size?.value?.toString());
   }
 
   ///Get a thumbnail (JPEG, or PNG when it has transparency) of a deleted image, video or document
+  ///@param v The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good
   ///@param itemID
   ///@param size Thumbnail width and height in pixels
   @GET(path: '/api/v1/trash/{itemID}/preview')
   Future<chopper.Response<Stream<List<int>>>> _previewTrashItem({
+    @Query('v') String? v,
     @Path('itemID') required int? itemID,
     @Query('size') String? size,
     @chopper.Tag()

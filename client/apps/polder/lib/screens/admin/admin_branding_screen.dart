@@ -7,6 +7,8 @@ import "package:polder_core/models/branding.dart";
 import "package:polder_core/models/server_settings.dart";
 import "package:polder/providers/admin/server_settings_provider.dart";
 import "package:polder_core/providers/branding/branding_provider.dart";
+import "package:polder_core/services/images/public_server_images.dart";
+import "package:polder_core/services/images/server_image_cache.dart";
 import "package:polder_ui/screens/login/widgets/login_backdrop.dart";
 import "package:polder_ui/screens/login/widgets/login_header.dart";
 import "package:polder_ui/theme/app_theme.dart";
@@ -318,7 +320,7 @@ class _Backgrounds extends ConsumerWidget {
               childAspectRatio: 16 / 10,
               children: [
                 for (final image in branding.backgrounds)
-                  _BackgroundTile(url: branding.backgroundUrl(image), image: image),
+                  _BackgroundTile(source: branding.backgroundImage(image), image: image),
               ],
             ),
         ],
@@ -364,9 +366,9 @@ class _LoginPreview extends StatelessWidget {
 }
 
 class _BackgroundTile extends ConsumerWidget {
-  const _BackgroundTile({required this.url, required this.image});
+  const _BackgroundTile({required this.source, required this.image});
 
-  final String url;
+  final ServerImageSource source;
   final ServerImage image;
 
   @override
@@ -376,7 +378,7 @@ class _BackgroundTile extends ConsumerWidget {
       fit: StackFit.expand,
       children: [
         ColoredBox(color: AppColors.of(context).inset),
-        ServerImageView(url: url, image: image, fit: BoxFit.cover),
+        ServerImageView(source: source, image: image, fit: BoxFit.cover),
         Align(
           alignment: AlignmentDirectional.topEnd,
           child: IconButton.filledTonal(

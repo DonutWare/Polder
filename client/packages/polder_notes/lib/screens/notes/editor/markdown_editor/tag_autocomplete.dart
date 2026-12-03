@@ -114,8 +114,9 @@ class _TagSuggestionsState extends State<TagSuggestions> {
         borderRadius: BorderRadius.circular(12),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
-          constraints: const BoxConstraints.tightFor(width: TagSuggestions.width)
-              .copyWith(maxHeight: TagSuggestions.maxHeight),
+          constraints: const BoxConstraints.tightFor(
+            width: TagSuggestions.width,
+          ).copyWith(maxHeight: TagSuggestions.maxHeight),
           child: ListView(
             shrinkWrap: true,
             padding: const EdgeInsets.symmetric(vertical: 4),

@@ -35,7 +35,7 @@ class _Encoder extends Converter<Object?, Object?> {
           "hash": version.hash,
           "modifiedAt": version.modifiedAt.toIso8601String(),
           "replacedAt": version.replacedAt.toIso8601String(),
-          "hasPreview": version.hasPreview,
+          "previewId": version.previewId,
         },
     },
     final MediaGallery gallery => {
@@ -79,7 +79,7 @@ class _Decoder extends Converter<Object?, Object?> {
       hash: json["hash"] as String,
       modifiedAt: DateTime.parse(json["modifiedAt"] as String),
       replacedAt: DateTime.parse(json["replacedAt"] as String),
-      hasPreview: json["hasPreview"] as bool,
+      previewId: json["previewId"] as String? ?? "",
     );
   }
 }

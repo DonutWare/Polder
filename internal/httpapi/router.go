@@ -274,6 +274,7 @@ func (a *API) routes(api huma.API) {
 	register(v1, http.MethodGet, "/public/links/{code}", "getPublicLink", "What a share link points to; hidden while it needs a password", a.getPublicLink)
 	register(v1, http.MethodPost, "/public/links/{code}/unlock", "unlockPublicLink", "Enter a share link's password, or open a link without one, to get a token for its contents", a.unlockPublicLink)
 	register(v1, http.MethodGet, "/public/links/{code}/list", "listPublicLinkFiles", "List a folder inside a share link", a.listPublicLinkFiles)
+	register(v1, http.MethodGet, "/public/links/{code}/stat", "statPublicLinkFile", "Get one file or folder inside a share link, or an image a note in it shows", a.statPublicLinkFile)
 	register(v1, http.MethodGet, "/public/links/{code}/content", "downloadPublicLinkFile", "Download a file inside a share link; supports Range", a.downloadPublicLinkFile,
 		withResponse(http.StatusOK, "File content", binaryContent("application/octet-stream")))
 	register(v1, http.MethodGet, "/public/links/{code}/preview", "previewPublicLinkFile", "Get a thumbnail (JPEG, or PNG when it has transparency) of a file inside a share link", a.previewPublicLinkFile,

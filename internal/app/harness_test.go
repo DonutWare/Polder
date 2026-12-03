@@ -140,6 +140,7 @@ type fileEntry struct {
 	Mime         string         `json:"mime"`
 	Meta         map[string]any `json:"meta"`
 	PreviewState string         `json:"previewState"`
+	PreviewID    string         `json:"previewId"`
 	Mount        *mountInfo     `json:"mount"`
 	Shared       bool           `json:"shared"`
 	TagIDs       []int64        `json:"tagIds"`

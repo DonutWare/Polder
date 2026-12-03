@@ -7,24 +7,12 @@ import "package:iconsax_plus/iconsax_plus.dart";
 
 import "package:polder_core/models/link_preview.dart";
 import "package:polder_notes/providers/notes/link_preview_provider.dart";
-import "package:polder_core/providers/polder_api_provider.dart";
-import "package:polder_notes/screens/notes/editor/note_image_provider.dart";
-import "package:polder_core/services/api/polder_api.dart";
+import "package:polder_core/providers/images/server_image_providers.dart";
 import "package:polder_ui/theme/app_theme.dart";
 import "package:polder_ui/util/external_link.dart";
+import "package:polder_ui/widgets/shared/server_network_image.dart";
 
 String _hostOf(String url) => (Uri.tryParse(url)?.host ?? url).replaceFirst(RegExp(r"^www\."), "");
-
-String _imageIdentity(String url, LinkPreviewImageKind kind) {
-  final origin = Uri.tryParse(url);
-  final source = kind == LinkPreviewImageKind.icon && origin != null && origin.hasAuthority ? origin.origin : url;
-  return "link-preview|${kind.name}|$source";
-}
-
-ImageProvider _previewImage(PolderApi api, String url, LinkPreviewImageKind kind) => NoteImageProvider(
-  identity: _imageIdentity(url, kind),
-  load: () async => await api.linkPreviewImage(url, kind) ?? (throw StateError("the link has no ${kind.name}")),
-);
 
 class LinkPreviewCard extends ConsumerWidget {
   const LinkPreviewCard({required this.url, this.width = 300, super.key});
@@ -39,7 +27,7 @@ class LinkPreviewCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final preview = ref.watch(linkPreviewProvider(url)).value;
-    final api = ref.watch(polderApiProvider);
+    final images = ref.watch(serverImageAccessProvider);
     final title = preview?.title ?? preview?.siteName ?? _hostOf(url);
     final site = preview?.siteName ?? _hostOf(url);
     return SizedBox(
@@ -57,11 +45,12 @@ class LinkPreviewCard extends ConsumerWidget {
             children: [
               SizedBox(
                 width: height,
-                child: preview?.hasImage ?? false
-                    ? Image(
-                        image: _previewImage(api, url, LinkPreviewImageKind.image),
+                child: (preview?.hasImage ?? false) && images != null
+                    ? ServerNetworkImage(
+                        source: images.linkPreview(url, LinkPreviewImageKind.image),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => _IconTile(url: url, preview: preview),
+                        placeholder: const SizedBox.shrink(),
+                        fallback: _IconTile(url: url, preview: preview),
                       )
                     : _IconTile(url: url, preview: preview),
               ),
@@ -127,15 +116,17 @@ class LinkIcon extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final fallback = Icon(IconsaxPlusLinear.global, size: size, color: Theme.of(context).colorScheme.onSurfaceVariant);
-    if (!(preview?.hasIcon ?? false)) return fallback;
+    final images = ref.watch(serverImageAccessProvider);
+    if (!(preview?.hasIcon ?? false) || images == null) return fallback;
     return ClipRRect(
       borderRadius: BorderRadius.circular(size / 5),
-      child: Image(
-        image: _previewImage(ref.watch(polderApiProvider), url, LinkPreviewImageKind.icon),
+      child: ServerNetworkImage(
+        source: images.linkPreview(url, LinkPreviewImageKind.icon),
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
+        placeholder: const SizedBox.shrink(),
+        fallback: fallback,
       ),
     );
   }

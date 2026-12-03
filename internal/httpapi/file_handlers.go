@@ -49,7 +49,19 @@ type pathQuery struct {
 	Path string `query:"path" doc:"Path inside the user's storage, such as /Photos/cat.jpg; empty means the root"`
 }
 
+type ContentVersion struct {
+	Version string `query:"v" required:"false" doc:"The hash, or for a preview the previewId, the client expects; when it matches, the response may be cached for good"`
+}
+
+func (v ContentVersion) cacheControl(current, otherwise string) string {
+	if v.Version != "" && v.Version == current {
+		return "private, max-age=31536000, immutable"
+	}
+	return otherwise
+}
+
 type downloadInput struct {
+	ContentVersion
 	Path        string `query:"path" doc:"Path inside the user's storage, such as /Photos/cat.jpg"`
 	Range       string `header:"Range" doc:"Byte range to send, such as bytes=0-1023"`
 	IfMatch     string `header:"If-Match" doc:"Fail with 412 unless the file still has this ETag"`
@@ -93,6 +105,7 @@ type DeleteInput struct {
 }
 
 type PreviewInput struct {
+	ContentVersion
 	Path string      `query:"path"`
 	Size previewSize `query:"size" default:"256" doc:"Thumbnail width and height in pixels"`
 }
@@ -190,7 +203,7 @@ func (a *API) downloadFile(ctx context.Context, input *downloadInput) (*download
 		return nil, err
 	}
 	return &downloadOutput{
-		CacheControl: "no-cache",
+		CacheControl: input.cacheControl(entry.Hash, "no-cache"),
 		ETag:         revisionETag(entry.Rev),
 		Rev:          fmt.Sprint(entry.Rev),
 		ContentType:  entry.Mime,
@@ -391,23 +404,23 @@ func (a *API) previewFile(ctx context.Context, input *PreviewInput) (*previewOut
 		return nil, err
 	}
 	if at != nil {
-		return a.previewMounted(ctx, *at, input.Size)
+		return a.previewMounted(ctx, *at, input.Size, input.ContentVersion)
 	}
 	entry, err := a.files.Stat(ctx, currentUser(ctx), input.Path)
 	if err != nil {
 		return nil, err
 	}
-	return a.thumbnail(entry.Hash, entry.PreviewState, int(input.Size))
+	return a.thumbnail(entry.Hash, entry.PreviewID, entry.PreviewState, int(input.Size), input.ContentVersion)
 }
 
-func (a *API) thumbnail(contentHash string, state files.PreviewState, size int) (*previewOutput, error) {
+func (a *API) thumbnail(contentHash, previewID string, state files.PreviewState, size int, version ContentVersion) (*previewOutput, error) {
 	if state != files.PreviewReady || !a.previews.HasThumbnail(contentHash, size) {
 		return nil, apperr.NotFound("no preview available")
 	}
 	path := a.previews.ThumbnailPath(contentHash, size)
 	return &previewOutput{
-		ETag:         fmt.Sprintf(`"%s-%d%s"`, contentHash, size, filepath.Ext(path)),
-		CacheControl: "private, max-age=86400",
+		ETag:         fmt.Sprintf(`"%s-%s-%d%s"`, contentHash, previewID, size, filepath.Ext(path)),
+		CacheControl: version.cacheControl(previewID, "private, max-age=86400"),
 		ContentType:  preview.ThumbnailContentType(path),
 		Body: func(ctx huma.Context) {
 			r, w := humachi.Unwrap(ctx)

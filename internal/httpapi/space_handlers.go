@@ -91,6 +91,12 @@ func (a *API) statInOrEmbedded(ctx context.Context, access sharing.Access, relat
 func (a *API) spaceStat(ctx context.Context, access sharing.Access, relative string) (_ *jsonBody[files.Entry], err error) {
 	defer access.Scrub(&err)
 	absolute, _, err := a.statIn(ctx, access, relative, access.RequireRead)
+	if apperr.Is(err, apperr.KindNotFound) {
+		if _, embedded, embedErr := a.sharing.EmbeddedFile(ctx, access, relative); embedErr == nil {
+			embedded.Path = path.Clean("/" + relative)
+			return respond(embedded), nil
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -159,13 +165,13 @@ func (a *API) visitorNoteRewriter(ctx context.Context, access sharing.Access, fo
 	}
 }
 
-func (a *API) spacePreview(ctx context.Context, access sharing.Access, relative string, size previewSize) (_ *previewOutput, err error) {
+func (a *API) spacePreview(ctx context.Context, access sharing.Access, relative string, size previewSize, version ContentVersion) (_ *previewOutput, err error) {
 	defer access.Scrub(&err)
 	_, entry, err := a.statInOrEmbedded(ctx, access, relative, access.RequireRead)
 	if err != nil {
 		return nil, err
 	}
-	return a.thumbnail(entry.Hash, entry.PreviewState, int(size))
+	return a.thumbnail(entry.Hash, entry.PreviewID, entry.PreviewState, int(size), version)
 }
 
 func (a *API) spaceArchive(ctx context.Context, access sharing.Access, relative string) (_ *attachmentOutput, err error) {

@@ -1,19 +1,16 @@
-import "dart:typed_data";
-
 import "package:material_ui/material_ui.dart";
 
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:flutter_riverpod/misc.dart";
 import "package:polder_core/models/file_entry.dart";
 import "package:polder_core/models/file_space.dart";
 import "package:polder_core/models/file_version.dart";
-import "package:polder_core/models/thumbnail_request.dart";
 import "package:polder_core/models/trash.dart";
-import "package:polder_core/providers/browser/thumbnail_provider.dart";
-import "package:polder_core/providers/sharing/file_space_providers.dart";
+import "package:polder_core/providers/images/server_image_providers.dart";
+import "package:polder_core/services/images/server_image_cache.dart";
 import "package:polder_ui/widgets/files/file_type_icon.dart";
 import "package:polder_drive/screens/browser/widgets/share_marks.dart";
 import "package:polder_ui/theme/app_theme.dart";
+import "package:polder_ui/widgets/shared/server_network_image.dart";
 
 class FileThumbnail extends StatelessWidget {
   FileThumbnail({required FileEntry entry, required this.dimension, this.fill = false, super.key})
@@ -21,7 +18,7 @@ class FileThumbnail extends StatelessWidget {
       mime = entry.mime,
       hasPreview = entry.hasPreview,
       showsSharedBadge = entry.isMountRoot,
-      preview = ((size) => thumbnailProvider(ThumbnailRequest.file(path: entry.path, rev: entry.rev, size: size)));
+      previewSource = ((ref, size) => AsyncData(ref.watch(serverImageAccessProvider)?.filePreview(entry, size: size)));
 
   FileThumbnail.inSpace({
     required FileSpace space,
@@ -33,14 +30,14 @@ class FileThumbnail extends StatelessWidget {
        mime = entry.mime,
        hasPreview = entry.hasPreview,
        showsSharedBadge = false,
-       preview = ((size) => spaceThumbnailProvider((SpaceLocation(space: space, path: entry.path), size)));
+       previewSource = ((ref, size) => ref.watch(spaceImageProvider((space, entry, size))));
 
   FileThumbnail.trashed({required TrashItem item, required this.dimension, this.fill = false, super.key})
     : isDir = item.isDir,
       mime = item.mime,
       hasPreview = item.hasPreview,
       showsSharedBadge = false,
-      preview = ((size) => thumbnailProvider(ThumbnailRequest.trash(itemId: item.id, size: size)));
+      previewSource = ((ref, size) => AsyncData(ref.watch(serverImageAccessProvider)?.trashPreview(item, size: size)));
 
   FileThumbnail.version({
     required FileEntry entry,
@@ -52,13 +49,14 @@ class FileThumbnail extends StatelessWidget {
        mime = entry.mime,
        hasPreview = version.hasPreview,
        showsSharedBadge = false,
-       preview = ((size) => thumbnailProvider(ThumbnailRequest.version(versionId: version.id, size: size)));
+       previewSource = ((ref, size) =>
+           AsyncData(ref.watch(serverImageAccessProvider)?.versionPreview(version, size: size)));
 
   final bool isDir;
   final String mime;
   final bool hasPreview;
   final bool showsSharedBadge;
-  final ProviderListenable<AsyncValue<Uint8List?>> Function(int size) preview;
+  final AsyncValue<ServerImageSource?> Function(WidgetRef ref, int size) previewSource;
   final double dimension;
 
   final bool fill;
@@ -100,17 +98,22 @@ class _PreviewImage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bytes = ref.watch(thumbnail.preview(_requestSize)).value;
-    if (bytes == null) {
-      return FileTypeIcon.of(
-        isDir: thumbnail.isDir,
-        mime: thumbnail.mime,
-        size: _dimension <= 64 ? _dimension : _dimension * 0.45,
-      );
-    }
+    final typeIcon = FileTypeIcon.of(
+      isDir: thumbnail.isDir,
+      mime: thumbnail.mime,
+      size: _dimension <= 64 ? _dimension : _dimension * 0.45,
+    );
+    final source = thumbnail.previewSource(ref, _requestSize).value;
+    if (source == null) return typeIcon;
     return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(_dimension <= 64 ? _dimension * 0.34 : AppRadius.inset),
-      child: Image.memory(bytes, width: _dimension, height: _dimension, fit: BoxFit.cover, gaplessPlayback: true),
+      child: ServerNetworkImage(
+        source: source,
+        width: _dimension,
+        height: _dimension,
+        fit: BoxFit.cover,
+        fallback: typeIcon,
+      ),
     );
   }
 }

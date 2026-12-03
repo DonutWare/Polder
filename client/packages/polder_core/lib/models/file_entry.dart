@@ -28,6 +28,7 @@ abstract class FileEntry with _$FileEntry {
     @Default("") String mime,
     @Default(<String, dynamic>{}) Map<String, dynamic> meta,
     @JsonKey(unknownEnumValue: PreviewState.none) @Default(PreviewState.none) PreviewState previewState,
+    @Default("") String previewId,
     FileMount? mount,
     @Default(false) bool sharedByYou,
     @Default(<int>[]) List<int> tagIds,
@@ -43,7 +44,9 @@ abstract class FileEntry with _$FileEntry {
     mtime: DateTime.now(),
   );
 
-  bool get hasPreview => previewState == PreviewState.ready;
+  bool get hasPreview => previewState == PreviewState.ready && previewId.isNotEmpty;
+
+  String get contentIdentity => hash.isEmpty ? "$path@$rev" : hash;
 
   bool get isMountRoot => mount?.path == path;
 

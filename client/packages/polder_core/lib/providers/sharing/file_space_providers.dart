@@ -1,5 +1,4 @@
 import "dart:async";
-import "dart:typed_data";
 
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -34,14 +33,9 @@ final spaceCapabilitiesProvider = Provider.autoDispose.family<SpaceCapabilities,
   },
 );
 
-final spaceThumbnailProvider = FutureProvider.autoDispose.family<Uint8List?, (SpaceLocation, int)>((
-  ref,
-  request,
-) async {
-  ref.cacheFor(const Duration(minutes: 5));
-  final (location, size) = request;
-  return ref.watch(fileSpaceApiProvider(location.space)).preview(location.path, size: size);
-});
+final spaceFileStatProvider = FutureProvider.autoDispose.family<FileEntry, SpaceLocation>(
+  (ref, location) => ref.watch(fileSpaceApiProvider(location.space)).stat(location.path),
+);
 
 final spaceEditorCapabilitiesProvider = FutureProvider.autoDispose.family<EditorCapabilities, FileSpace>((ref, space) {
   ref.cacheFor(const Duration(minutes: 5));

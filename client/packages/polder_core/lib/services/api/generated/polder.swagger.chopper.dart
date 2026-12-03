@@ -3302,6 +3302,7 @@ final class _$Polder extends Polder {
 
   @override
   Future<Response<Stream<List<int>>>> _downloadFile({
+    String? v,
     String? path,
     String? range,
     String? ifMatch,
@@ -3320,6 +3321,7 @@ final class _$Polder extends Polder {
   }) {
     final Uri $url = Uri.parse('/api/v1/files/content');
     final Map<String, dynamic> $params = <String, dynamic>{
+      'v': v,
       'path': path,
       'purpose': purpose,
     };
@@ -3511,6 +3513,7 @@ final class _$Polder extends Polder {
 
   @override
   Future<Response<Stream<List<int>>>> _previewFile({
+    String? v,
     String? path,
     String? size,
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
@@ -3526,6 +3529,7 @@ final class _$Polder extends Polder {
   }) {
     final Uri $url = Uri.parse('/api/v1/files/preview');
     final Map<String, dynamic> $params = <String, dynamic>{
+      'v': v,
       'path': path,
       'size': size,
     };
@@ -3693,6 +3697,7 @@ final class _$Polder extends Polder {
 
   @override
   Future<Response<Stream<List<int>>>> _previewFileVersion({
+    String? v,
     required int? versionID,
     String? size,
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
@@ -3707,7 +3712,10 @@ final class _$Polder extends Polder {
     ),
   }) {
     final Uri $url = Uri.parse('/api/v1/files/versions/${versionID}/preview');
-    final Map<String, dynamic> $params = <String, dynamic>{'size': size};
+    final Map<String, dynamic> $params = <String, dynamic>{
+      'v': v,
+      'size': size,
+    };
     final Request $request = Request(
       'GET',
       $url,
@@ -4553,6 +4561,7 @@ final class _$Polder extends Polder {
 
   @override
   Future<Response<Stream<List<int>>>> _previewPublicLinkFile({
+    String? v,
     required String? code,
     String? path,
     String? token,
@@ -4571,6 +4580,7 @@ final class _$Polder extends Polder {
   }) {
     final Uri $url = Uri.parse('/api/v1/public/links/${code}/preview');
     final Map<String, dynamic> $params = <String, dynamic>{
+      'v': v,
       'path': path,
       'token': token,
       'size': size,
@@ -4587,6 +4597,42 @@ final class _$Polder extends Polder {
       tag: swaggerMetaData,
     );
     return client.send<Stream<List<int>>, int>($request);
+  }
+
+  @override
+  Future<Response<Entry>> _statPublicLinkFile({
+    required String? code,
+    String? path,
+    String? token,
+    String? xPolderShareToken,
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary: 'Get one file or folder inside a share link, or an image a note in it shows',
+      operationId: 'statPublicLinkFile',
+      consumes: [],
+      produces: [],
+      security: [],
+      tags: ["public"],
+      deprecated: false,
+    ),
+  }) {
+    final Uri $url = Uri.parse('/api/v1/public/links/${code}/stat');
+    final Map<String, dynamic> $params = <String, dynamic>{
+      'path': path,
+      'token': token,
+    };
+    final Map<String, String> $headers = {
+      if (xPolderShareToken != null) 'X-Polder-Share-Token': xPolderShareToken,
+    };
+    final Request $request = Request(
+      'GET',
+      $url,
+      client.baseUrl,
+      parameters: $params,
+      headers: $headers,
+      tag: swaggerMetaData,
+    );
+    return client.send<Entry, Entry>($request);
   }
 
   @override
@@ -5291,6 +5337,7 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
   @override
   Future<Response<Stream<List<int>>>> _previewShareFile({
     required int? shareID,
+    String? v,
     String? path,
     String? size,
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
@@ -5306,6 +5353,7 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
   }) {
     final Uri $url = Uri.parse('/api/v1/shares/${shareID}/preview');
     final Map<String, dynamic> $params = <String, dynamic>{
+      'v': v,
       'path': path,
       'size': size,
     };
@@ -5852,6 +5900,7 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
 
   @override
   Future<Response<Stream<List<int>>>> _previewTrashItem({
+    String? v,
     required int? itemID,
     String? size,
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
@@ -5866,7 +5915,10 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
     ),
   }) {
     final Uri $url = Uri.parse('/api/v1/trash/${itemID}/preview');
-    final Map<String, dynamic> $params = <String, dynamic>{'size': size};
+    final Map<String, dynamic> $params = <String, dynamic>{
+      'v': v,
+      'size': size,
+    };
     final Request $request = Request(
       'GET',
       $url,

@@ -3,6 +3,7 @@ import "package:http/http.dart" as http;
 import "package:web_socket_channel/web_socket_channel.dart";
 
 import "package:polder_core/services/device/device_conditions.dart";
+import "package:polder_core/services/images/server_image_cache.dart";
 import "package:polder_core/services/realtime/events_client.dart";
 import "package:polder_core/services/storage/credentials_store.dart";
 import "package:polder_core/services/storage/preferences_store.dart";
@@ -25,3 +26,5 @@ final httpClientProvider = Provider<http.Client?>((ref) => null);
 final hostedServerUrlProvider = Provider<String?>((ref) => HostedServer.url);
 
 final webSocketConnectorProvider = Provider<WebSocketConnector?>((ref) => WebSocketChannel.connect);
+
+final clearServerImagesProvider = Provider<Future<void> Function()>((ref) => ServerImageCache.clear);

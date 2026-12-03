@@ -3185,6 +3185,7 @@ class Entry {
     required this.name,
     this.otherTags,
     required this.path,
+    this.previewId,
     required this.previewState,
     required this.rev,
     this.shared,
@@ -3217,6 +3218,8 @@ class Entry {
   final List<String>? otherTags;
   @JsonKey(name: 'path', includeIfNull: false)
   final String path;
+  @JsonKey(name: 'previewId', includeIfNull: false)
+  final String? previewId;
   @JsonKey(
     name: 'previewState',
     includeIfNull: false,
@@ -3249,6 +3252,8 @@ class Entry {
             (identical(other.otherTags, otherTags) ||
                 const DeepCollectionEquality().equals(other.otherTags, otherTags)) &&
             (identical(other.path, path) || const DeepCollectionEquality().equals(other.path, path)) &&
+            (identical(other.previewId, previewId) ||
+                const DeepCollectionEquality().equals(other.previewId, previewId)) &&
             (identical(other.previewState, previewState) ||
                 const DeepCollectionEquality().equals(other.previewState, previewState)) &&
             (identical(other.rev, rev) || const DeepCollectionEquality().equals(other.rev, rev)) &&
@@ -3269,6 +3274,7 @@ class Entry {
       const DeepCollectionEquality().hash(name) ^
       const DeepCollectionEquality().hash(otherTags) ^
       const DeepCollectionEquality().hash(path) ^
+      const DeepCollectionEquality().hash(previewId) ^
       const DeepCollectionEquality().hash(previewState) ^
       const DeepCollectionEquality().hash(rev) ^
       const DeepCollectionEquality().hash(shared) ^
@@ -3289,6 +3295,7 @@ extension $EntryExtension on Entry {
     String? name,
     List<String>? otherTags,
     String? path,
+    String? previewId,
     enums.EntryPreviewState? previewState,
     int? rev,
     bool? shared,
@@ -3306,6 +3313,7 @@ extension $EntryExtension on Entry {
       name: name ?? this.name,
       otherTags: otherTags ?? this.otherTags,
       path: path ?? this.path,
+      previewId: previewId ?? this.previewId,
       previewState: previewState ?? this.previewState,
       rev: rev ?? this.rev,
       shared: shared ?? this.shared,
@@ -3325,6 +3333,7 @@ extension $EntryExtension on Entry {
     Wrapped<String>? name,
     Wrapped<List<String>?>? otherTags,
     Wrapped<String>? path,
+    Wrapped<String?>? previewId,
     Wrapped<enums.EntryPreviewState>? previewState,
     Wrapped<int>? rev,
     Wrapped<bool?>? shared,
@@ -3342,6 +3351,7 @@ extension $EntryExtension on Entry {
       name: (name != null ? name.value : this.name),
       otherTags: (otherTags != null ? otherTags.value : this.otherTags),
       path: (path != null ? path.value : this.path),
+      previewId: (previewId != null ? previewId.value : this.previewId),
       previewState: (previewState != null ? previewState.value : this.previewState),
       rev: (rev != null ? rev.value : this.rev),
       shared: (shared != null ? shared.value : this.shared),
@@ -12653,6 +12663,7 @@ class TrashItem {
     required this.mime,
     required this.name,
     required this.originalPath,
+    this.previewId,
     required this.previewState,
     required this.size,
   });
@@ -12678,6 +12689,8 @@ class TrashItem {
   final String name;
   @JsonKey(name: 'originalPath', includeIfNull: false)
   final String originalPath;
+  @JsonKey(name: 'previewId', includeIfNull: false)
+  final String? previewId;
   @JsonKey(
     name: 'previewState',
     includeIfNull: false,
@@ -12704,6 +12717,8 @@ class TrashItem {
             (identical(other.name, name) || const DeepCollectionEquality().equals(other.name, name)) &&
             (identical(other.originalPath, originalPath) ||
                 const DeepCollectionEquality().equals(other.originalPath, originalPath)) &&
+            (identical(other.previewId, previewId) ||
+                const DeepCollectionEquality().equals(other.previewId, previewId)) &&
             (identical(other.previewState, previewState) ||
                 const DeepCollectionEquality().equals(other.previewState, previewState)) &&
             (identical(other.size, size) || const DeepCollectionEquality().equals(other.size, size)));
@@ -12719,6 +12734,7 @@ class TrashItem {
       const DeepCollectionEquality().hash(mime) ^
       const DeepCollectionEquality().hash(name) ^
       const DeepCollectionEquality().hash(originalPath) ^
+      const DeepCollectionEquality().hash(previewId) ^
       const DeepCollectionEquality().hash(previewState) ^
       const DeepCollectionEquality().hash(size) ^
       runtimeType.hashCode;
@@ -12734,6 +12750,7 @@ extension $TrashItemExtension on TrashItem {
     String? mime,
     String? name,
     String? originalPath,
+    String? previewId,
     enums.TrashItemPreviewState? previewState,
     int? size,
   }) {
@@ -12746,6 +12763,7 @@ extension $TrashItemExtension on TrashItem {
       mime: mime ?? this.mime,
       name: name ?? this.name,
       originalPath: originalPath ?? this.originalPath,
+      previewId: previewId ?? this.previewId,
       previewState: previewState ?? this.previewState,
       size: size ?? this.size,
     );
@@ -12760,6 +12778,7 @@ extension $TrashItemExtension on TrashItem {
     Wrapped<String>? mime,
     Wrapped<String>? name,
     Wrapped<String>? originalPath,
+    Wrapped<String?>? previewId,
     Wrapped<enums.TrashItemPreviewState>? previewState,
     Wrapped<int>? size,
   }) {
@@ -12772,6 +12791,7 @@ extension $TrashItemExtension on TrashItem {
       mime: (mime != null ? mime.value : this.mime),
       name: (name != null ? name.value : this.name),
       originalPath: (originalPath != null ? originalPath.value : this.originalPath),
+      previewId: (previewId != null ? previewId.value : this.previewId),
       previewState: (previewState != null ? previewState.value : this.previewState),
       size: (size != null ? size.value : this.size),
     );
@@ -14104,6 +14124,7 @@ class VersionView {
     required this.hash,
     required this.id,
     required this.modifiedAt,
+    this.previewId,
     required this.replacedAt,
     required this.size,
   });
@@ -14121,6 +14142,8 @@ class VersionView {
   final int id;
   @JsonKey(name: 'modifiedAt', includeIfNull: false)
   final DateTime modifiedAt;
+  @JsonKey(name: 'previewId', includeIfNull: false)
+  final String? previewId;
   @JsonKey(name: 'replacedAt', includeIfNull: false)
   final DateTime replacedAt;
   @JsonKey(name: 'size', includeIfNull: false)
@@ -14137,6 +14160,8 @@ class VersionView {
             (identical(other.id, id) || const DeepCollectionEquality().equals(other.id, id)) &&
             (identical(other.modifiedAt, modifiedAt) ||
                 const DeepCollectionEquality().equals(other.modifiedAt, modifiedAt)) &&
+            (identical(other.previewId, previewId) ||
+                const DeepCollectionEquality().equals(other.previewId, previewId)) &&
             (identical(other.replacedAt, replacedAt) ||
                 const DeepCollectionEquality().equals(other.replacedAt, replacedAt)) &&
             (identical(other.size, size) || const DeepCollectionEquality().equals(other.size, size)));
@@ -14148,6 +14173,7 @@ class VersionView {
       const DeepCollectionEquality().hash(hash) ^
       const DeepCollectionEquality().hash(id) ^
       const DeepCollectionEquality().hash(modifiedAt) ^
+      const DeepCollectionEquality().hash(previewId) ^
       const DeepCollectionEquality().hash(replacedAt) ^
       const DeepCollectionEquality().hash(size) ^
       runtimeType.hashCode;
@@ -14159,6 +14185,7 @@ extension $VersionViewExtension on VersionView {
     String? hash,
     int? id,
     DateTime? modifiedAt,
+    String? previewId,
     DateTime? replacedAt,
     int? size,
   }) {
@@ -14167,6 +14194,7 @@ extension $VersionViewExtension on VersionView {
       hash: hash ?? this.hash,
       id: id ?? this.id,
       modifiedAt: modifiedAt ?? this.modifiedAt,
+      previewId: previewId ?? this.previewId,
       replacedAt: replacedAt ?? this.replacedAt,
       size: size ?? this.size,
     );
@@ -14177,6 +14205,7 @@ extension $VersionViewExtension on VersionView {
     Wrapped<String>? hash,
     Wrapped<int>? id,
     Wrapped<DateTime>? modifiedAt,
+    Wrapped<String?>? previewId,
     Wrapped<DateTime>? replacedAt,
     Wrapped<int>? size,
   }) {
@@ -14185,6 +14214,7 @@ extension $VersionViewExtension on VersionView {
       hash: (hash != null ? hash.value : this.hash),
       id: (id != null ? id.value : this.id),
       modifiedAt: (modifiedAt != null ? modifiedAt.value : this.modifiedAt),
+      previewId: (previewId != null ? previewId.value : this.previewId),
       replacedAt: (replacedAt != null ? replacedAt.value : this.replacedAt),
       size: (size != null ? size.value : this.size),
     );

@@ -29,6 +29,7 @@ type versionPath struct {
 }
 
 type versionPreviewInput struct {
+	ContentVersion
 	VersionID int64       `path:"versionID"`
 	Size      previewSize `query:"size" default:"256" doc:"Thumbnail width and height in pixels"`
 }
@@ -61,7 +62,11 @@ func (a *API) listVersions(ctx context.Context, input *pathQuery) (*jsonBody[ver
 	}
 	listing := versionListing{Path: current.Path, Current: current, Versions: make([]versionView, 0, len(versions)), Retention: retention}
 	for _, version := range versions {
-		listing.Versions = append(listing.Versions, versionView{Version: version, HasPreview: a.previews.HasThumbnail(version.Hash, defaultPreviewSize)})
+		hasPreview := a.previews.HasThumbnail(version.Hash, defaultPreviewSize)
+		if !hasPreview {
+			version.PreviewID = ""
+		}
+		listing.Versions = append(listing.Versions, versionView{Version: version, HasPreview: hasPreview})
 	}
 	return respond(listing), nil
 }
@@ -91,7 +96,7 @@ func (a *API) previewVersion(ctx context.Context, input *versionPreviewInput) (*
 	if err != nil {
 		return nil, err
 	}
-	return a.thumbnail(version.Hash, files.PreviewReady, int(input.Size))
+	return a.thumbnail(version.Hash, version.PreviewID, files.PreviewReady, int(input.Size), input.ContentVersion)
 }
 
 func (a *API) restoreVersion(ctx context.Context, input *versionRestoreInput) (*jsonBody[files.Entry], error) {

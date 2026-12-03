@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:iconsax_plus/iconsax_plus.dart";
 
 import "package:polder_core/providers/offline/offline_storage_provider.dart";
+import "package:polder_core/providers/images/server_image_providers.dart";
 import "package:polder_core/providers/polder_api_provider.dart";
 import "package:polder_notes/screens/notes/cooking/cooking_timer_bar.dart";
 import "package:polder_notes/screens/notes/editor/note_embeds.dart";
@@ -206,6 +207,7 @@ class _RecipeImage extends ConsumerWidget {
       borderRadius: const BorderRadius.all(Radius.circular(12)),
       child: Image(
         image: noteImage(
+          ref.watch(serverImageAccessProvider),
           ref.watch(polderApiProvider),
           NoteTargets(notePath: notePath, byId: const {}),
           destination,

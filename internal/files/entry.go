@@ -52,6 +52,7 @@ type Entry struct {
 	Mime         string         `json:"mime"`
 	Meta         map[string]any `json:"meta"`
 	PreviewState PreviewState   `json:"previewState"`
+	PreviewID    string         `json:"previewId,omitempty" required:"false" doc:"Changes whenever the preview is rendered again; ask for the preview with it as v to have it cached for good"`
 	TextState    TextState      `json:"-"`
 	Mount        *Mount         `json:"mount,omitempty" required:"false" doc:"Set on a share that sits in the user's files, and on everything inside it"`
 	Shared       bool           `json:"shared,omitempty" required:"false" doc:"Whether the user shares this item with someone: a user, a group, another server or a link"`

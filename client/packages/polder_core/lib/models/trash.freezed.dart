@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TrashItem {
 
- int get id; String get name; String get originalPath; bool get isDir; int get size; String get mime; String get hash; PreviewState get previewState; DateTime get deletedAt; DateTime? get expiresAt;
+ int get id; String get name; String get originalPath; bool get isDir; int get size; String get mime; String get hash; PreviewState get previewState; String get previewId; DateTime get deletedAt; DateTime? get expiresAt;
 /// Create a copy of TrashItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $TrashItemCopyWith<TrashItem> get copyWith => _$TrashItemCopyWithImpl<TrashItem>
 @override
 bool operator ==(Object other) {
   final _this = this as TrashItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrashItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.originalPath, _this.originalPath) || other.originalPath == _this.originalPath)&&(identical(other.isDir, _this.isDir) || other.isDir == _this.isDir)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.mime, _this.mime) || other.mime == _this.mime)&&(identical(other.hash, _this.hash) || other.hash == _this.hash)&&(identical(other.previewState, _this.previewState) || other.previewState == _this.previewState)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrashItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.originalPath, _this.originalPath) || other.originalPath == _this.originalPath)&&(identical(other.isDir, _this.isDir) || other.isDir == _this.isDir)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.mime, _this.mime) || other.mime == _this.mime)&&(identical(other.hash, _this.hash) || other.hash == _this.hash)&&(identical(other.previewState, _this.previewState) || other.previewState == _this.previewState)&&(identical(other.previewId, _this.previewId) || other.previewId == _this.previewId)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TrashItem;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.originalPath,_this.isDir,_this.size,_this.mime,_this.hash,_this.previewState,_this.deletedAt,_this.expiresAt);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.originalPath,_this.isDir,_this.size,_this.mime,_this.hash,_this.previewState,_this.previewId,_this.deletedAt,_this.expiresAt);
 }
 
 @override
 String toString() {
   final _this = this as TrashItem;
-  return 'TrashItem(id: ${_this.id}, name: ${_this.name}, originalPath: ${_this.originalPath}, isDir: ${_this.isDir}, size: ${_this.size}, mime: ${_this.mime}, hash: ${_this.hash}, previewState: ${_this.previewState}, deletedAt: ${_this.deletedAt}, expiresAt: ${_this.expiresAt})';
+  return 'TrashItem(id: ${_this.id}, name: ${_this.name}, originalPath: ${_this.originalPath}, isDir: ${_this.isDir}, size: ${_this.size}, mime: ${_this.mime}, hash: ${_this.hash}, previewState: ${_this.previewState}, previewId: ${_this.previewId}, deletedAt: ${_this.deletedAt}, expiresAt: ${_this.expiresAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $TrashItemCopyWith<$Res>  {
   factory $TrashItemCopyWith(TrashItem value, $Res Function(TrashItem) _then) = _$TrashItemCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String originalPath, bool isDir, int size, String mime, String hash, PreviewState previewState, DateTime deletedAt, DateTime? expiresAt
+ int id, String name, String originalPath, bool isDir, int size, String mime, String hash, PreviewState previewState, String previewId, DateTime deletedAt, DateTime? expiresAt
 });
 
 
@@ -68,7 +68,7 @@ class _$TrashItemCopyWithImpl<$Res>
 
 /// Create a copy of TrashItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? originalPath = null,Object? isDir = null,Object? size = null,Object? mime = null,Object? hash = null,Object? previewState = null,Object? deletedAt = null,Object? expiresAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? originalPath = null,Object? isDir = null,Object? size = null,Object? mime = null,Object? hash = null,Object? previewState = null,Object? previewId = null,Object? deletedAt = null,Object? expiresAt = freezed,}) {
   return _then(TrashItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -78,7 +78,8 @@ as bool,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_n
 as int,mime: null == mime ? _self.mime : mime // ignore: cast_nullable_to_non_nullable
 as String,hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
 as String,previewState: null == previewState ? _self.previewState : previewState // ignore: cast_nullable_to_non_nullable
-as PreviewState,deletedAt: null == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
+as PreviewState,previewId: null == previewId ? _self.previewId : previewId // ignore: cast_nullable_to_non_nullable
+as String,deletedAt: null == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String originalPath,  bool isDir,  int size,  String mime,  String hash,  PreviewState previewState,  DateTime deletedAt,  DateTime? expiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String originalPath,  bool isDir,  int size,  String mime,  String hash,  PreviewState previewState,  String previewId,  DateTime deletedAt,  DateTime? expiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TrashItem() when $default != null:
-return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_that.mime,_that.hash,_that.previewState,_that.deletedAt,_that.expiresAt);case _:
+return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_that.mime,_that.hash,_that.previewState,_that.previewId,_that.deletedAt,_that.expiresAt);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String originalPath,  bool isDir,  int size,  String mime,  String hash,  PreviewState previewState,  DateTime deletedAt,  DateTime? expiresAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String originalPath,  bool isDir,  int size,  String mime,  String hash,  PreviewState previewState,  String previewId,  DateTime deletedAt,  DateTime? expiresAt)  $default,) {final _that = this;
 switch (_that) {
 case _TrashItem():
-return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_that.mime,_that.hash,_that.previewState,_that.deletedAt,_that.expiresAt);case _:
+return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_that.mime,_that.hash,_that.previewState,_that.previewId,_that.deletedAt,_that.expiresAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String originalPath,  bool isDir,  int size,  String mime,  String hash,  PreviewState previewState,  DateTime deletedAt,  DateTime? expiresAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String originalPath,  bool isDir,  int size,  String mime,  String hash,  PreviewState previewState,  String previewId,  DateTime deletedAt,  DateTime? expiresAt)?  $default,) {final _that = this;
 switch (_that) {
 case _TrashItem() when $default != null:
-return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_that.mime,_that.hash,_that.previewState,_that.deletedAt,_that.expiresAt);case _:
+return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_that.mime,_that.hash,_that.previewState,_that.previewId,_that.deletedAt,_that.expiresAt);case _:
   return null;
 
 }
@@ -221,7 +222,7 @@ return $default(_that.id,_that.name,_that.originalPath,_that.isDir,_that.size,_t
 
 
 class _TrashItem extends TrashItem {
-  const _TrashItem({required this.id, required this.name, required this.originalPath, this.isDir = false, this.size = 0, this.mime = "", this.hash = "", this.previewState = PreviewState.none, required this.deletedAt, this.expiresAt}): super._();
+  const _TrashItem({required this.id, required this.name, required this.originalPath, this.isDir = false, this.size = 0, this.mime = "", this.hash = "", this.previewState = PreviewState.none, this.previewId = "", required this.deletedAt, this.expiresAt}): super._();
   
 
 @override final  int id;
@@ -232,6 +233,7 @@ class _TrashItem extends TrashItem {
 @override@JsonKey() final  String mime;
 @override@JsonKey() final  String hash;
 @override@JsonKey() final  PreviewState previewState;
+@override@JsonKey() final  String previewId;
 @override final  DateTime deletedAt;
 @override final  DateTime? expiresAt;
 
@@ -245,18 +247,18 @@ _$TrashItemCopyWith<_TrashItem> get copyWith => __$TrashItemCopyWithImpl<_TrashI
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrashItem&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.originalPath, originalPath) || other.originalPath == originalPath)&&(identical(other.isDir, isDir) || other.isDir == isDir)&&(identical(other.size, size) || other.size == size)&&(identical(other.mime, mime) || other.mime == mime)&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.previewState, previewState) || other.previewState == previewState)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrashItem&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.originalPath, originalPath) || other.originalPath == originalPath)&&(identical(other.isDir, isDir) || other.isDir == isDir)&&(identical(other.size, size) || other.size == size)&&(identical(other.mime, mime) || other.mime == mime)&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.previewState, previewState) || other.previewState == previewState)&&(identical(other.previewId, previewId) || other.previewId == previewId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,originalPath,isDir,size,mime,hash,previewState,deletedAt,expiresAt);
+    return Object.hash(runtimeType,id,name,originalPath,isDir,size,mime,hash,previewState,previewId,deletedAt,expiresAt);
 }
 
 @override
 String toString() {
-    return 'TrashItem(id: $id, name: $name, originalPath: $originalPath, isDir: $isDir, size: $size, mime: $mime, hash: $hash, previewState: $previewState, deletedAt: $deletedAt, expiresAt: $expiresAt)';
+    return 'TrashItem(id: $id, name: $name, originalPath: $originalPath, isDir: $isDir, size: $size, mime: $mime, hash: $hash, previewState: $previewState, previewId: $previewId, deletedAt: $deletedAt, expiresAt: $expiresAt)';
 }
 
 
@@ -267,7 +269,7 @@ abstract mixin class _$TrashItemCopyWith<$Res> implements $TrashItemCopyWith<$Re
   factory _$TrashItemCopyWith(_TrashItem value, $Res Function(_TrashItem) _then) = __$TrashItemCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, String originalPath, bool isDir, int size, String mime, String hash, PreviewState previewState, DateTime deletedAt, DateTime? expiresAt
+ int id, String name, String originalPath, bool isDir, int size, String mime, String hash, PreviewState previewState, String previewId, DateTime deletedAt, DateTime? expiresAt
 });
 
 
@@ -284,7 +286,7 @@ class __$TrashItemCopyWithImpl<$Res>
 
 /// Create a copy of TrashItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? originalPath = null,Object? isDir = null,Object? size = null,Object? mime = null,Object? hash = null,Object? previewState = null,Object? deletedAt = null,Object? expiresAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? originalPath = null,Object? isDir = null,Object? size = null,Object? mime = null,Object? hash = null,Object? previewState = null,Object? previewId = null,Object? deletedAt = null,Object? expiresAt = freezed,}) {
   return _then(_TrashItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -294,7 +296,8 @@ as bool,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_n
 as int,mime: null == mime ? _self.mime : mime // ignore: cast_nullable_to_non_nullable
 as String,hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
 as String,previewState: null == previewState ? _self.previewState : previewState // ignore: cast_nullable_to_non_nullable
-as PreviewState,deletedAt: null == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
+as PreviewState,previewId: null == previewId ? _self.previewId : previewId // ignore: cast_nullable_to_non_nullable
+as String,deletedAt: null == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));

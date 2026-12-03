@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "package:polder_core/models/user.dart";
 import "package:polder_core/providers/account_provider.dart";
+import "package:polder_core/services/images/public_server_images.dart";
 import "package:polder_ui/theme/app_theme.dart";
 import "package:polder_ui/widgets/shared/connection_status.dart";
 import "package:polder_ui/widgets/shared/server_icon.dart";
@@ -19,7 +20,7 @@ class UserAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final avatar = user.avatar;
-    final url = user.avatarUrl(serverUrl);
+    final source = user.avatarImage(serverUrl);
     final initials = DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -43,9 +44,9 @@ class UserAvatar extends StatelessWidget {
         dimension: size,
         child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(size * AppRadius.inset / 48),
-          child: avatar == null || url == null
+          child: avatar == null || source == null
               ? initials
-              : ServerImageView(url: url, image: avatar, fit: BoxFit.cover, fallback: initials),
+              : ServerImageView(source: source, image: avatar, fit: BoxFit.cover, fallback: initials),
         ),
       ),
     );

@@ -2,10 +2,10 @@ import "dart:async";
 
 import "package:material_ui/material_ui.dart";
 
-import "package:cached_network_image/cached_network_image.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:polder_core/models/branding.dart";
 import "package:polder_core/providers/branding/branding_provider.dart";
+import "package:polder_core/services/images/public_server_images.dart";
 import "package:polder_ui/widgets/shared/server_icon.dart";
 
 class LoginBackdrop extends ConsumerStatefulWidget {
@@ -45,7 +45,7 @@ class _LoginBackdropState extends ConsumerState<LoginBackdrop> {
       duration: const Duration(milliseconds: 1200),
       child: SizedBox.expand(
         key: ValueKey(current.id),
-        child: ServerImageView(url: branding.backgroundUrl(current), image: current, fit: BoxFit.cover),
+        child: ServerImageView(source: branding.backgroundImage(current), image: current, fit: BoxFit.cover),
       ),
     );
   }
@@ -53,7 +53,6 @@ class _LoginBackdropState extends ConsumerState<LoginBackdrop> {
   void _prefetch(Branding branding, ServerImage next) {
     if (_prefetched == next.id) return;
     _prefetched = next.id;
-    final url = branding.backgroundUrl(next);
-    if (!next.isSvg) unawaited(precacheImage(CachedNetworkImageProvider(url), context, onError: (_, _) {}));
+    if (!next.isSvg) unawaited(precacheImage(branding.backgroundImage(next).image, context, onError: (_, _) {}));
   }
 }

@@ -15,6 +15,7 @@ import "package:polder_notes/providers/notes/file_links_provider.dart";
 import "package:polder_notes/providers/notes/note_document_provider.dart";
 import "package:polder_notes/providers/notes/renamed_note_provider.dart";
 import "package:polder_core/providers/offline/offline_storage_provider.dart";
+import "package:polder_core/providers/images/server_image_providers.dart";
 import "package:polder_core/providers/polder_api_provider.dart";
 import "package:polder_core/providers/service_providers.dart";
 import "package:polder_core/providers/versions/file_versions_provider.dart";
@@ -487,6 +488,7 @@ class _NotePaneState extends ConsumerState<NotePane> {
                         onLink: openLink,
                         onDropFiles: (files) => _upload(document, files.map(XFilePickedFile.new).toList()),
                         imageFor: (destination) => noteImage(
+                          ref.read(serverImageAccessProvider),
                           ref.read(polderApiProvider),
                           targets,
                           destination,

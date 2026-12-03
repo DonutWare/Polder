@@ -35,7 +35,7 @@ func (ChangeType) TransformSchema(_ huma.Registry, s *huma.Schema) *huma.Schema 
 }
 
 const (
-	entryColumns = `f.id, f.user_id, f.path, f.name, f.is_dir, f.size, f.mtime_ns, f.hash, f.rev, f.mime, f.meta_json, f.preview_state, f.text_state`
+	entryColumns = `f.id, f.user_id, f.path, f.name, f.is_dir, f.size, f.mtime_ns, f.hash, f.rev, f.mime, f.meta_json, f.preview_state, f.text_state, COALESCE((SELECT p.preview_id FROM previews p WHERE p.hash = f.hash), '')`
 )
 
 type querier interface {
@@ -54,7 +54,7 @@ func scanEntry(row database.RowScanner) (Entry, error) {
 	var mtimeNanos int64
 	var metaJSON string
 	err := row.Scan(&entry.ID, &entry.UserID, &entry.Path, &entry.Name, &entry.IsDir, &entry.Size, &mtimeNanos,
-		&entry.Hash, &entry.Rev, &entry.Mime, &metaJSON, &entry.PreviewState, &entry.TextState)
+		&entry.Hash, &entry.Rev, &entry.Mime, &metaJSON, &entry.PreviewState, &entry.TextState, &entry.PreviewID)
 	if err != nil {
 		return Entry{}, err
 	}
@@ -294,6 +294,21 @@ func updateDerivedFields(ctx context.Context, q querier, userID int64, cleanPath
 	metaJSON, _ := json.Marshal(meta)
 	_, err := q.ExecContext(ctx, `UPDATE files SET meta_json = $1, preview_state = $2 WHERE user_id = $3 AND path_key = $4 AND hash = $5`,
 		string(metaJSON), state, userID, pathKey(cleanPath), hash)
+	if err != nil || state != PreviewReady {
+		return err
+	}
+	return giveNewPreviewID(ctx, q, hash)
+}
+
+func giveNewPreviewID(ctx context.Context, q querier, hash string) error {
+	_, err := q.ExecContext(ctx, `INSERT INTO previews (hash, preview_id) VALUES ($1, $2)
+		ON CONFLICT (hash) DO UPDATE SET preview_id = excluded.preview_id`, hash, storage.NewID())
+	return err
+}
+
+func ensurePreviewID(ctx context.Context, q querier, hash string) error {
+	_, err := q.ExecContext(ctx, `INSERT INTO previews (hash, preview_id) VALUES ($1, $2)
+		ON CONFLICT (hash) DO NOTHING`, hash, storage.NewID())
 	return err
 }
 

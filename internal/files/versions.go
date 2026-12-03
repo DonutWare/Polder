@@ -28,7 +28,7 @@ const (
 	VersionReady   VersionState = "ready"
 )
 
-const versionColumns = `v.id, v.user_id, v.history_id, COALESCE(v.file_id, 0), COALESCE(v.trash_id, 0), COALESCE(v.trash_path, ''), v.size, v.hash, v.modified_ns, v.replaced_at, v.state`
+const versionColumns = `v.id, v.user_id, v.history_id, COALESCE(v.file_id, 0), COALESCE(v.trash_id, 0), COALESCE(v.trash_path, ''), v.size, v.hash, v.modified_ns, v.replaced_at, v.state, COALESCE((SELECT p.preview_id FROM previews p WHERE p.hash = v.hash), '')`
 
 type Version struct {
 	ID         int64        `json:"id"`
@@ -36,6 +36,7 @@ type Version struct {
 	Hash       string       `json:"hash" doc:"SHA-256 of the content"`
 	ModifiedAt time.Time    `json:"modifiedAt" doc:"When this content was saved"`
 	ReplacedAt time.Time    `json:"replacedAt" doc:"When a newer save replaced it"`
+	PreviewID  string       `json:"previewId,omitempty" required:"false" doc:"Set while a preview of this content exists; changes whenever it is rendered again"`
 	UserID     int64        `json:"-"`
 	HistoryID  string       `json:"-"`
 	FileID     int64        `json:"-"`
@@ -80,7 +81,7 @@ func scanVersion(row database.RowScanner, extra ...any) (Version, error) {
 	var version Version
 	var modifiedNanos, replacedAt int64
 	destinations := append([]any{&version.ID, &version.UserID, &version.HistoryID, &version.FileID, &version.TrashID, &version.TrashPath,
-		&version.Size, &version.Hash, &modifiedNanos, &replacedAt, &version.State}, extra...)
+		&version.Size, &version.Hash, &modifiedNanos, &replacedAt, &version.State, &version.PreviewID}, extra...)
 	err := row.Scan(destinations...)
 	version.ModifiedAt = time.Unix(0, modifiedNanos).UTC()
 	version.ReplacedAt = time.Unix(replacedAt, 0).UTC()

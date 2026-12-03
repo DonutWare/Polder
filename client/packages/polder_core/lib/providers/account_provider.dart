@@ -88,6 +88,7 @@ class AccountNotifier extends AsyncNotifier<Account?> {
     final account = state.value ?? await future;
     if (account != null && !account.sessionEnded) await _revokeQuietly(account);
     await _clear();
+    await ref.read(clearServerImagesProvider)();
   }
 
   Future<void> _clear() async {

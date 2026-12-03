@@ -362,6 +362,28 @@ class PolderApi {
     return _apiUrl(["files", "content"], {"path": path, "ticket": ticket, "purpose": DownloadPurpose.view.query});
   }
 
+  Uri get serverUrl => _service.client.baseUrl;
+
+  Uri contentUrl(String path, {required DownloadPurpose purpose, String hash = ""}) =>
+      _apiUrl(["files", "content"], {"path": path, "purpose": purpose.query, ..._versioned(hash)});
+
+  Uri previewUrl(String path, {required int size, required String previewId}) =>
+      _apiUrl(["files", "preview"], {"path": path, "size": "$size", ..._versioned(previewId)});
+
+  Uri trashPreviewUrl(int id, {required int size, required String previewId}) =>
+      _apiUrl(["trash", "$id", "preview"], {"size": "$size", ..._versioned(previewId)});
+
+  Uri versionPreviewUrl(int id, {required int size, required String previewId}) =>
+      _apiUrl(["files", "versions", "$id", "preview"], {"size": "$size", ..._versioned(previewId)});
+
+  Map<String, String> _versioned(String version) => version.isEmpty ? const {} : {"v": version};
+
+  Uri linkPreviewImageUrl(String url, LinkPreviewImageKind kind) =>
+      _apiUrl(["link-previews", "image"], {"url": url, "kind": kind.name});
+
+  Uri publicLinkPreviewUrl(String code, String path, {required int size, required String previewId}) =>
+      _apiUrl(["public", "links", code, "preview"], {"path": path, "size": "$size", ..._versioned(previewId)});
+
   Uri _apiUrl(List<String> segments, Map<String, String> query) {
     final base = _service.client.baseUrl;
     return base.replace(
@@ -438,24 +460,6 @@ class PolderApi {
       (await _service.importRecipe(
         body: wire.RecipeImportRequest(url: url, content: content, folder: folder),
       )).body!.toModel();
-
-  Future<Uint8List?> linkPreviewImage(String url, LinkPreviewImageKind kind) => _thumbnail(
-    () => _service.getLinkPreviewImage(url: url, kind: wire.ApiV1LinkPreviewsImageGetKind.values.byName(kind.name)),
-  );
-
-  Future<Uint8List?> trashPreview(int id, {int size = 256}) => _thumbnail(
-    () => _service.previewTrashItem(
-      itemID: id,
-      size: _thumbnailSize(wire.ApiV1TrashItemIDPreviewGetSize.values, (option) => option.value, size),
-    ),
-  );
-
-  Future<Uint8List?> versionPreview(int id, {int size = 256}) => _thumbnail(
-    () => _service.previewFileVersion(
-      versionID: id,
-      size: _thumbnailSize(wire.ApiV1FilesVersionsVersionIDPreviewGetSize.values, (option) => option.value, size),
-    ),
-  );
 
   Future<VersionListing> fileVersions(String path) async =>
       (await _service.listFileVersions(path: path)).body!.toModel();
@@ -1080,14 +1084,8 @@ class PolderApi {
         {"path": path, "token": ?token, if (download) "download": "true"},
       );
 
-  Future<Uint8List?> publicLinkPreview(String code, String token, String path, {int size = 256}) => _thumbnail(
-    () => _service.previewPublicLinkFile(
-      code: code,
-      path: path,
-      xPolderShareToken: token,
-      size: _thumbnailSize(wire.ApiV1PublicLinksCodePreviewGetSize.values, (option) => option.value, size),
-    ),
-  );
+  Future<FileEntry> statPublicLink(String code, String token, String path) async =>
+      (await _service.statPublicLinkFile(code: code, path: path, xPolderShareToken: token)).body!.toModel();
 
   Future<FileEntry> putPublicLinkContent(
     String code,

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FileVersion {
 
- int get id; int get size; String get hash; DateTime get modifiedAt; DateTime get replacedAt; bool get hasPreview;
+ int get id; int get size; String get hash; DateTime get modifiedAt; DateTime get replacedAt; String get previewId;
 /// Create a copy of FileVersion
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $FileVersionCopyWith<FileVersion> get copyWith => _$FileVersionCopyWithImpl<File
 @override
 bool operator ==(Object other) {
   final _this = this as FileVersion;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FileVersion&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.hash, _this.hash) || other.hash == _this.hash)&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&(identical(other.replacedAt, _this.replacedAt) || other.replacedAt == _this.replacedAt)&&(identical(other.hasPreview, _this.hasPreview) || other.hasPreview == _this.hasPreview));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FileVersion&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.hash, _this.hash) || other.hash == _this.hash)&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&(identical(other.replacedAt, _this.replacedAt) || other.replacedAt == _this.replacedAt)&&(identical(other.previewId, _this.previewId) || other.previewId == _this.previewId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FileVersion;
-  return Object.hash(runtimeType,_this.id,_this.size,_this.hash,_this.modifiedAt,_this.replacedAt,_this.hasPreview);
+  return Object.hash(runtimeType,_this.id,_this.size,_this.hash,_this.modifiedAt,_this.replacedAt,_this.previewId);
 }
 
 @override
 String toString() {
   final _this = this as FileVersion;
-  return 'FileVersion(id: ${_this.id}, size: ${_this.size}, hash: ${_this.hash}, modifiedAt: ${_this.modifiedAt}, replacedAt: ${_this.replacedAt}, hasPreview: ${_this.hasPreview})';
+  return 'FileVersion(id: ${_this.id}, size: ${_this.size}, hash: ${_this.hash}, modifiedAt: ${_this.modifiedAt}, replacedAt: ${_this.replacedAt}, previewId: ${_this.previewId})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $FileVersionCopyWith<$Res>  {
   factory $FileVersionCopyWith(FileVersion value, $Res Function(FileVersion) _then) = _$FileVersionCopyWithImpl;
 @useResult
 $Res call({
- int id, int size, String hash, DateTime modifiedAt, DateTime replacedAt, bool hasPreview
+ int id, int size, String hash, DateTime modifiedAt, DateTime replacedAt, String previewId
 });
 
 
@@ -68,15 +68,15 @@ class _$FileVersionCopyWithImpl<$Res>
 
 /// Create a copy of FileVersion
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? size = null,Object? hash = null,Object? modifiedAt = null,Object? replacedAt = null,Object? hasPreview = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? size = null,Object? hash = null,Object? modifiedAt = null,Object? replacedAt = null,Object? previewId = null,}) {
   return _then(FileVersion(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int,hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
 as String,modifiedAt: null == modifiedAt ? _self.modifiedAt : modifiedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,replacedAt: null == replacedAt ? _self.replacedAt : replacedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,hasPreview: null == hasPreview ? _self.hasPreview : hasPreview // ignore: cast_nullable_to_non_nullable
-as bool,
+as DateTime,previewId: null == previewId ? _self.previewId : previewId // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -161,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int size,  String hash,  DateTime modifiedAt,  DateTime replacedAt,  bool hasPreview)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int size,  String hash,  DateTime modifiedAt,  DateTime replacedAt,  String previewId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FileVersion() when $default != null:
-return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt,_that.hasPreview);case _:
+return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt,_that.previewId);case _:
   return orElse();
 
 }
@@ -182,10 +182,10 @@ return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int size,  String hash,  DateTime modifiedAt,  DateTime replacedAt,  bool hasPreview)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int size,  String hash,  DateTime modifiedAt,  DateTime replacedAt,  String previewId)  $default,) {final _that = this;
 switch (_that) {
 case _FileVersion():
-return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt,_that.hasPreview);case _:
+return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt,_that.previewId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +202,10 @@ return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int size,  String hash,  DateTime modifiedAt,  DateTime replacedAt,  bool hasPreview)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int size,  String hash,  DateTime modifiedAt,  DateTime replacedAt,  String previewId)?  $default,) {final _that = this;
 switch (_that) {
 case _FileVersion() when $default != null:
-return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt,_that.hasPreview);case _:
+return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt,_that.previewId);case _:
   return null;
 
 }
@@ -216,8 +216,8 @@ return $default(_that.id,_that.size,_that.hash,_that.modifiedAt,_that.replacedAt
 /// @nodoc
 
 
-class _FileVersion implements FileVersion {
-  const _FileVersion({required this.id, this.size = 0, this.hash = "", required this.modifiedAt, required this.replacedAt, this.hasPreview = false});
+class _FileVersion extends FileVersion {
+  const _FileVersion({required this.id, this.size = 0, this.hash = "", required this.modifiedAt, required this.replacedAt, this.previewId = ""}): super._();
   
 
 @override final  int id;
@@ -225,7 +225,7 @@ class _FileVersion implements FileVersion {
 @override@JsonKey() final  String hash;
 @override final  DateTime modifiedAt;
 @override final  DateTime replacedAt;
-@override@JsonKey() final  bool hasPreview;
+@override@JsonKey() final  String previewId;
 
 /// Create a copy of FileVersion
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +237,18 @@ _$FileVersionCopyWith<_FileVersion> get copyWith => __$FileVersionCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FileVersion&&(identical(other.id, id) || other.id == id)&&(identical(other.size, size) || other.size == size)&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&(identical(other.replacedAt, replacedAt) || other.replacedAt == replacedAt)&&(identical(other.hasPreview, hasPreview) || other.hasPreview == hasPreview));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FileVersion&&(identical(other.id, id) || other.id == id)&&(identical(other.size, size) || other.size == size)&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&(identical(other.replacedAt, replacedAt) || other.replacedAt == replacedAt)&&(identical(other.previewId, previewId) || other.previewId == previewId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,size,hash,modifiedAt,replacedAt,hasPreview);
+    return Object.hash(runtimeType,id,size,hash,modifiedAt,replacedAt,previewId);
 }
 
 @override
 String toString() {
-    return 'FileVersion(id: $id, size: $size, hash: $hash, modifiedAt: $modifiedAt, replacedAt: $replacedAt, hasPreview: $hasPreview)';
+    return 'FileVersion(id: $id, size: $size, hash: $hash, modifiedAt: $modifiedAt, replacedAt: $replacedAt, previewId: $previewId)';
 }
 
 
@@ -259,7 +259,7 @@ abstract mixin class _$FileVersionCopyWith<$Res> implements $FileVersionCopyWith
   factory _$FileVersionCopyWith(_FileVersion value, $Res Function(_FileVersion) _then) = __$FileVersionCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int size, String hash, DateTime modifiedAt, DateTime replacedAt, bool hasPreview
+ int id, int size, String hash, DateTime modifiedAt, DateTime replacedAt, String previewId
 });
 
 
@@ -276,15 +276,15 @@ class __$FileVersionCopyWithImpl<$Res>
 
 /// Create a copy of FileVersion
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? size = null,Object? hash = null,Object? modifiedAt = null,Object? replacedAt = null,Object? hasPreview = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? size = null,Object? hash = null,Object? modifiedAt = null,Object? replacedAt = null,Object? previewId = null,}) {
   return _then(_FileVersion(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
 as int,hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
 as String,modifiedAt: null == modifiedAt ? _self.modifiedAt : modifiedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,replacedAt: null == replacedAt ? _self.replacedAt : replacedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,hasPreview: null == hasPreview ? _self.hasPreview : hasPreview // ignore: cast_nullable_to_non_nullable
-as bool,
+as DateTime,previewId: null == previewId ? _self.previewId : previewId // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

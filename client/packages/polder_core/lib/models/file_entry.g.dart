@@ -20,6 +20,7 @@ _FileEntry _$FileEntryFromJson(Map<String, dynamic> json) => _FileEntry(
   previewState:
       $enumDecodeNullable(_$PreviewStateEnumMap, json['previewState'], unknownValue: PreviewState.none) ??
       PreviewState.none,
+  previewId: json['previewId'] as String? ?? "",
   mount: json['mount'] == null ? null : FileMount.fromJson(json['mount'] as Map<String, dynamic>),
   sharedByYou: json['sharedByYou'] as bool? ?? false,
   tagIds: (json['tagIds'] as List<dynamic>?)?.map((e) => (e as num).toInt()).toList() ?? const <int>[],
@@ -38,6 +39,7 @@ Map<String, dynamic> _$FileEntryToJson(_FileEntry instance) => <String, dynamic>
   'mime': instance.mime,
   'meta': instance.meta,
   'previewState': _$PreviewStateEnumMap[instance.previewState]!,
+  'previewId': instance.previewId,
   'mount': ?instance.mount?.toJson(),
   'sharedByYou': instance.sharedByYou,
   'tagIds': instance.tagIds,

@@ -101,7 +101,7 @@ void main() {
     await pumpShell(tester, UserRole.admin);
 
     expect(find.byTooltip("Files"), findsOneWidget);
-    expect(find.byTooltip("Shared"), findsOneWidget);
+    expect(find.byTooltip("Shared"), findsNothing);
     expect(find.byTooltip("Notes"), findsOneWidget);
     for (final hidden in ["Activity", "Auto upload", "Groups", "Trash", "Settings", "Admin"]) {
       expect(find.byTooltip(hidden), findsNothing, reason: hidden);

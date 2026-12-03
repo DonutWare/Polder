@@ -47,6 +47,7 @@ extension EntryToModel on wire.Entry {
     mime: mime,
     meta: meta,
     previewState: _previewState(previewState.value),
+    previewId: previewId ?? "",
     mount: mount?.toModel(),
     sharedByYou: shared ?? false,
     tagIds: tagIds ?? const [],
@@ -220,6 +221,7 @@ extension TrashItemToModel on wire.TrashItem {
     mime: mime,
     hash: hash,
     previewState: _previewState(previewState.value),
+    previewId: previewId ?? "",
     deletedAt: deletedAt,
     expiresAt: expiresAt,
   );
@@ -304,7 +306,7 @@ extension VersionViewToModel on wire.VersionView {
     hash: hash,
     modifiedAt: modifiedAt,
     replacedAt: replacedAt,
-    hasPreview: hasPreview,
+    previewId: hasPreview ? previewId ?? "" : "",
   );
 }
 

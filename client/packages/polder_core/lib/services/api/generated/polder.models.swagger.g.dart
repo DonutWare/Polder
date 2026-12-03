@@ -669,6 +669,7 @@ Entry _$EntryFromJson(Map<String, dynamic> json) => Entry(
   name: json['name'] as String,
   otherTags: (json['otherTags'] as List<dynamic>?)?.map((e) => e as String).toList() ?? [],
   path: json['path'] as String,
+  previewId: json['previewId'] as String?,
   previewState: entryPreviewStateFromJson(json['previewState']),
   rev: (json['rev'] as num).toInt(),
   shared: json['shared'] as bool?,
@@ -687,6 +688,7 @@ Map<String, dynamic> _$EntryToJson(Entry instance) => <String, dynamic>{
   'name': instance.name,
   'otherTags': ?instance.otherTags,
   'path': instance.path,
+  'previewId': ?instance.previewId,
   'previewState': ?entryPreviewStateToJson(instance.previewState),
   'rev': instance.rev,
   'shared': ?instance.shared,
@@ -2633,6 +2635,7 @@ TrashItem _$TrashItemFromJson(Map<String, dynamic> json) => TrashItem(
   mime: json['mime'] as String,
   name: json['name'] as String,
   originalPath: json['originalPath'] as String,
+  previewId: json['previewId'] as String?,
   previewState: trashItemPreviewStateFromJson(json['previewState']),
   size: (json['size'] as num).toInt(),
 );
@@ -2646,6 +2649,7 @@ Map<String, dynamic> _$TrashItemToJson(TrashItem instance) => <String, dynamic>{
   'mime': instance.mime,
   'name': instance.name,
   'originalPath': instance.originalPath,
+  'previewId': ?instance.previewId,
   'previewState': ?trashItemPreviewStateToJson(instance.previewState),
   'size': instance.size,
 };
@@ -2924,6 +2928,7 @@ VersionView _$VersionViewFromJson(Map<String, dynamic> json) => VersionView(
   hash: json['hash'] as String,
   id: (json['id'] as num).toInt(),
   modifiedAt: DateTime.parse(json['modifiedAt'] as String),
+  previewId: json['previewId'] as String?,
   replacedAt: DateTime.parse(json['replacedAt'] as String),
   size: (json['size'] as num).toInt(),
 );
@@ -2933,6 +2938,7 @@ Map<String, dynamic> _$VersionViewToJson(VersionView instance) => <String, dynam
   'hash': instance.hash,
   'id': instance.id,
   'modifiedAt': instance.modifiedAt.toIso8601String(),
+  'previewId': ?instance.previewId,
   'replacedAt': instance.replacedAt.toIso8601String(),
   'size': instance.size,
 };

@@ -142,6 +142,7 @@ class ProviderHarness {
     if (!monitorConnection) serverConnectionProvider.overrideWith(OnlineServerConnection.new),
     offlineStorageOpenerProvider.overrideWithValue(inMemoryOfflineStorage),
     contentDownloaderFactoryProvider.overrideWithValue(streamingDownloader),
+    clearServerImagesProvider.overrideWithValue(() async {}),
   ];
 
   void dispose() => container.dispose();

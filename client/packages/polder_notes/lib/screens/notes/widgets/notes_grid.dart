@@ -10,6 +10,7 @@ import "package:polder_notes/providers/notes/notes_tag_filter_provider.dart";
 import "package:polder_notes/providers/notes/notes_tree_provider.dart";
 import "package:polder_notes/providers/notes/notes_view_provider.dart";
 import "package:polder_core/providers/offline/offline_storage_provider.dart";
+import "package:polder_core/providers/images/server_image_providers.dart";
 import "package:polder_core/providers/polder_api_provider.dart";
 import "package:polder_core/providers/tags/tags_provider.dart";
 import "package:polder_notes/screens/notes/editor/note_embeds.dart";
@@ -350,6 +351,7 @@ class _CardImage extends ConsumerWidget {
     final targets = NoteTargets(notePath: notePath, byId: const {});
     return Image(
       image: noteImage(
+        ref.watch(serverImageAccessProvider),
         ref.watch(polderApiProvider),
         targets,
         destination,

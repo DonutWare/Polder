@@ -24,7 +24,7 @@ import (
 
 var logger = logging.For("files")
 
-const trashColumns = `id, original_path, name, is_dir, size, mime, hash, preview_state, storage_id, deleted_at`
+const trashColumns = `id, original_path, name, is_dir, size, mime, hash, preview_state, storage_id, deleted_at, COALESCE((SELECT p.preview_id FROM previews p WHERE p.hash = trash.hash), '')`
 
 type TrashItem struct {
 	ID           int64        `json:"id"`
@@ -35,6 +35,7 @@ type TrashItem struct {
 	Mime         string       `json:"mime"`
 	Hash         string       `json:"hash"`
 	PreviewState PreviewState `json:"previewState"`
+	PreviewID    string       `json:"previewId,omitempty" required:"false" doc:"Changes whenever the preview is rendered again"`
 	DeletedAt    time.Time    `json:"deletedAt"`
 	ExpiresAt    *time.Time   `json:"expiresAt,omitempty" required:"false" doc:"When the item is deleted permanently; absent while the trash keeps items forever"`
 	storageID    string
@@ -57,7 +58,7 @@ func scanTrashItem(row database.RowScanner) (TrashItem, error) {
 	var item TrashItem
 	var deletedAt int64
 	err := row.Scan(&item.ID, &item.OriginalPath, &item.Name, &item.IsDir, &item.Size, &item.Mime, &item.Hash, &item.PreviewState,
-		&item.storageID, &deletedAt)
+		&item.storageID, &deletedAt, &item.PreviewID)
 	item.DeletedAt = time.Unix(deletedAt, 0).UTC()
 	return item, err
 }
@@ -717,6 +718,9 @@ func (s *Service) recoverTrashItem(ctx context.Context, tx *sql.Tx, owner users.
 		entry = newFileEntry(owner.ID, sidecar.OriginalPath, info.Size(), info.ModTime().UTC(), hash)
 		entry.PreviewState = PreviewReady
 		size = info.Size()
+		if err := ensurePreviewID(ctx, tx, hash); err != nil {
+			return false, err
+		}
 	default:
 		return false, nil
 	}

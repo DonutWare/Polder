@@ -66,6 +66,7 @@ type linkDownloadInput struct {
 }
 
 type linkPreviewInput struct {
+	ContentVersion
 	Code string `path:"code" maxLength:"32"`
 	Path string `query:"path"`
 	LinkToken
@@ -167,6 +168,14 @@ func (a *API) listPublicLinkFiles(ctx context.Context, input *linkPathQuery) (*j
 	return a.spaceList(ctx, access, input.Path)
 }
 
+func (a *API) statPublicLinkFile(ctx context.Context, input *linkPathQuery) (*jsonBody[files.Entry], error) {
+	ctx, access, err := a.visitorAccess(ctx, input.Code, input.Token, input.HeaderToken)
+	if err != nil {
+		return nil, err
+	}
+	return a.spaceStat(ctx, access, input.Path)
+}
+
 func (a *API) downloadPublicLinkFile(ctx context.Context, input *linkDownloadInput) (*sharedContentOutput, error) {
 	ctx, access, err := a.visitorAccess(ctx, input.Code, input.Token, input.HeaderToken)
 	if err != nil {
@@ -180,7 +189,7 @@ func (a *API) previewPublicLinkFile(ctx context.Context, input *linkPreviewInput
 	if err != nil {
 		return nil, err
 	}
-	return a.spacePreview(ctx, access, input.Path, input.Size)
+	return a.spacePreview(ctx, access, input.Path, input.Size, input.ContentVersion)
 }
 
 func (a *API) downloadPublicLinkArchive(ctx context.Context, input *linkPathQuery) (*attachmentOutput, error) {

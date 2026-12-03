@@ -306,6 +306,9 @@ func (w *Worker) removeUnusedThumbnails(ctx context.Context) {
 	if err != nil {
 		logger.Warn("remove unused thumbnails", "error", err)
 	}
+	if err := w.files.RemoveUnusedPreviewIDs(ctx); err != nil {
+		logger.Warn("remove unused preview ids", "error", err)
+	}
 }
 
 const (

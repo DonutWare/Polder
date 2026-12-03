@@ -24,6 +24,7 @@ type trashItemPath struct {
 }
 
 type trashPreviewInput struct {
+	ContentVersion
 	ItemID int64       `path:"itemID"`
 	Size   previewSize `query:"size" default:"256" doc:"Thumbnail width and height in pixels"`
 }
@@ -102,7 +103,7 @@ func (a *API) previewTrashItem(ctx context.Context, input *trashPreviewInput) (*
 	if err != nil {
 		return nil, err
 	}
-	return a.thumbnail(item.Hash, item.PreviewState, int(input.Size))
+	return a.thumbnail(item.Hash, item.PreviewID, item.PreviewState, int(input.Size), input.ContentVersion)
 }
 
 func (a *API) deleteTrashItem(ctx context.Context, input *trashItemPath) (*struct{}, error) {

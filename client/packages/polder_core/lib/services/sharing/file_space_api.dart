@@ -4,13 +4,18 @@ import "package:polder_core/models/directory_listing.dart";
 import "package:polder_core/models/document_editor.dart";
 import "package:polder_core/models/file_entry.dart";
 import "package:polder_core/services/api/polder_api.dart";
+import "package:polder_core/services/images/server_image_cache.dart";
 
 typedef ProgressCallback = void Function(int done, int total);
 
 abstract interface class FileSpaceApi {
   Future<DirectoryListing> list(String path);
 
-  Future<Uint8List?> preview(String path, {int size = 256});
+  Future<FileEntry> stat(String path);
+
+  Future<ServerImageSource?> previewImage(FileEntry entry, {required int size});
+
+  Future<ServerImageSource> contentImage(FileEntry entry);
 
   Future<Uint8List> download(String path, {ProgressCallback? onProgress});
 
@@ -42,6 +47,8 @@ abstract interface class FileSpaceApi {
 class LinkSpaceApi implements FileSpaceApi {
   const LinkSpaceApi(this._api, this._code, this._token);
 
+  static const _shareTokenHeader = "X-Polder-Share-Token";
+
   final PolderApi _api;
   final String _code;
   final Future<String> Function() _token;
@@ -50,8 +57,28 @@ class LinkSpaceApi implements FileSpaceApi {
   Future<DirectoryListing> list(String path) async => _api.listPublicLink(_code, await _token(), path);
 
   @override
-  Future<Uint8List?> preview(String path, {int size = 256}) async =>
-      _api.publicLinkPreview(_code, await _token(), path, size: size);
+  Future<FileEntry> stat(String path) async => _api.statPublicLink(_code, await _token(), path);
+
+  @override
+  Future<ServerImageSource?> previewImage(FileEntry entry, {required int size}) async {
+    if (!entry.hasPreview) return null;
+    return ServerImageSource(
+      url: _api.publicLinkPreviewUrl(_code, entry.path, size: size, previewId: entry.previewId),
+      cacheKey: "$_scope|preview/${entry.previewId}/$size",
+      headers: {_shareTokenHeader: await _token()},
+      renewed: () => previewImage(entry, size: size),
+    );
+  }
+
+  @override
+  Future<ServerImageSource> contentImage(FileEntry entry) async => ServerImageSource(
+    url: _api.publicLinkContentUrl(_code, entry.path, folder: false),
+    cacheKey: "$_scope|content/${entry.contentIdentity}",
+    headers: {_shareTokenHeader: await _token()},
+    renewed: () => contentImage(entry),
+  );
+
+  String get _scope => "${_api.serverUrl}|link:$_code";
 
   @override
   Future<Uint8List> download(String path, {ProgressCallback? onProgress}) async =>
@@ -70,7 +97,7 @@ class LinkSpaceApi implements FileSpaceApi {
     final token = await _token();
     return inBrowser
         ? (url: _api.publicLinkContentUrl(_code, path, folder: false, token: token), headers: const <String, String>{})
-        : (url: _api.publicLinkContentUrl(_code, path, folder: false), headers: {"X-Polder-Share-Token": token});
+        : (url: _api.publicLinkContentUrl(_code, path, folder: false), headers: {_shareTokenHeader: token});
   }
 
   @override
