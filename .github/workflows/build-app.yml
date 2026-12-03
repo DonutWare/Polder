@@ -337,8 +337,11 @@ jobs:
       - name: Build macOS app
         run: flutter build macos --build-number=${{ needs.info.outputs.build_number }} --dart-define=POLDER_CHANNEL=${{ needs.info.outputs.channel }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
 
-      - name: Install create-dmg
-        run: brew install create-dmg
+      - name: Install dmgbuild
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmgbuild"
+          "$RUNNER_TEMP/dmgbuild/bin/pip" install --quiet dmgbuild
+          echo "$RUNNER_TEMP/dmgbuild/bin" >> "$GITHUB_PATH"
 
       - name: Create DMG
         run: |
