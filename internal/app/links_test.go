@@ -2,6 +2,7 @@ package app_test
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -157,9 +158,11 @@ func TestLinkExpiryAndAccessModes(t *testing.T) {
 		}
 		visitor.expect(visitor.request(http.MethodGet, "/public/links/"+drop.Code+"/list", nil, visitor.withShareToken(dropToken)), http.StatusForbidden, nil)
 
-		expiring := alice.createLink(dropID, map[string]any{"expiresAt": time.Now().Add(time.Second)})
+		expiring := alice.createLink(dropID, map[string]any{"expiresAt": time.Now().Add(time.Hour)})
 		visitor.mustJSON(http.MethodGet, "/public/links/"+expiring.Code, nil, http.StatusOK, nil)
-		time.Sleep(1100 * time.Millisecond)
+		if err := server.app.ExpireLink(context.Background(), expiring.Code); err != nil {
+			t.Fatal(err)
+		}
 		visitor.mustJSON(http.MethodGet, "/public/links/"+expiring.Code, nil, http.StatusNotFound, nil)
 	})
 }

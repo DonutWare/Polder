@@ -30,7 +30,7 @@ object DailyLauncherIcon {
     }
 
     private fun alias(context: Context, name: String) =
-        ComponentName(context, "${DailyLauncherIcon::class.java.`package`!!.name}.$name")
+        ComponentName(context, "${MainActivity::class.java.name.substringBeforeLast('.')}.$name")
 
     private fun setEnabled(packageManager: PackageManager, component: ComponentName, enabled: Boolean) {
         val state = if (enabled) {
