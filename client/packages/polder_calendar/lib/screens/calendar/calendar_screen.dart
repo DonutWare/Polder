@@ -124,9 +124,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   Widget _body(BuildContext context, {required CalendarViewMode mode, required DateTime anchor, required bool single}) {
     final scrollsUnderBar = mode == CalendarViewMode.schedule && !(single && _monthOpen);
-    final barInset = MediaQuery.paddingOf(context).top;
+    final insets = MediaQuery.paddingOf(context);
     return SafeArea(
       top: !scrollsUnderBar,
+      bottom: !scrollsUnderBar,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -161,7 +162,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               onDayTap: (day) => createCalendarEvent(context, day: day),
               onCreate: (start) => createCalendarEvent(context, start: start),
               onVisibleMonthChanged: _showScrolledMonth,
-              padding: EdgeInsets.only(top: scrollsUnderBar ? barInset : 0),
+              padding: scrollsUnderBar ? EdgeInsets.only(top: insets.top, bottom: insets.bottom) : EdgeInsets.zero,
               autofocus: AdaptiveLayout.inputDeviceOf(context) != InputDevice.dPad,
             ),
           ),
