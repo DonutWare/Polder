@@ -30,6 +30,7 @@ import (
 	"polder-server/internal/mail"
 	"polder-server/internal/notifications"
 	"polder-server/internal/office"
+	"polder-server/internal/places"
 	"polder-server/internal/preview"
 	"polder-server/internal/recipes"
 	"polder-server/internal/scanner"
@@ -42,6 +43,7 @@ import (
 	"polder-server/internal/tags"
 	"polder-server/internal/twofactor"
 	"polder-server/internal/users"
+	"polder-server/internal/version"
 	"polder-server/internal/versions"
 	"polder-server/internal/webdav"
 	"polder-server/internal/webui"
@@ -265,6 +267,11 @@ func wire(cfg config.Config, db *sql.DB) (*App, error) {
 	federationService.UseNotifier(notificationService)
 	officeService.UseShares(sharingService, federationService)
 	linkPreviews := linkpreview.New(linkpreview.Options{})
+	placeService := places.New(places.Options{
+		GeocoderURL: cfg.PlacesURL,
+		TileURL:     cfg.MapTilesURL,
+		UserAgent:   "Polder/" + version.Current + " (+https://github.com/DonutWare/Polder)",
+	})
 	calendarService := calendar.NewService(db, userStore, groupService, activityHub, calendar.Options{
 		MaxResourceBytes:          cfg.CalendarMaxEventBytes,
 		SubscriptionMinRefresh:    cfg.CalendarSubscriptionMinRefresh,
@@ -296,6 +303,7 @@ func wire(cfg config.Config, db *sql.DB) (*App, error) {
 		CalDAV:                 caldav.NewHandler(calendarService),
 		PublicURL:              cfg.PublicBaseURL(),
 		LinkPreviews:           linkPreviews,
+		Places:                 placeService,
 		Recipes:                recipes.NewService(linkPreviews, fileService),
 		Groups:                 groupService,
 		Sharing:                sharingService,

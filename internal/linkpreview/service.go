@@ -1,7 +1,6 @@
 package linkpreview
 
 import (
-	"container/list"
 	"context"
 	"errors"
 	"fmt"
@@ -19,6 +18,7 @@ import (
 
 	"polder-server/internal/apperr"
 	"polder-server/internal/netguard"
+	"polder-server/internal/ttlcache"
 )
 
 const (
@@ -113,8 +113,8 @@ type Service struct {
 	owners  *ownerSlots
 	flights singleflight.Group
 	now     func() time.Time
-	pages   *cache[Page]
-	images  *cache[Asset]
+	pages   *ttlcache.Cache[Page]
+	images  *ttlcache.Cache[Asset]
 }
 
 func New(options Options) *Service {
@@ -132,8 +132,8 @@ func New(options Options) *Service {
 		slots:  make(chan struct{}, maxConcurrent),
 		owners: newOwnerSlots(maxPerOwner),
 		now:    time.Now,
-		pages:  newCache[Page](maxCachedPages),
-		images: newCache[Asset](maxCachedImages),
+		pages:  ttlcache.New[Page](maxCachedPages),
+		images: ttlcache.New[Asset](maxCachedImages),
 	}
 }
 
@@ -249,7 +249,7 @@ func (s *Service) ImageAt(ctx context.Context, owner int64, raw string) (Asset, 
 
 func (s *Service) page(ctx context.Context, target *url.URL) (Page, error) {
 	key := target.String()
-	if page, ok := s.pages.get(key, s.now()); ok {
+	if page, ok := s.pages.Get(key, s.now()); ok {
 		return page, nil
 	}
 	return share[Page](ctx, &s.flights, "page|"+key, func() (Page, error) {
@@ -262,19 +262,19 @@ func (s *Service) page(ctx context.Context, target *url.URL) (Page, error) {
 			page = Page{URL: key, SiteName: siteName(target), Icon: resolve(target, "/favicon.ico")}
 			ttl = failedPageTTL
 		}
-		s.pages.put(key, page, s.now().Add(ttl))
+		s.pages.Put(key, page, s.now().Add(ttl))
 		return page, nil
 	})
 }
 
 func (s *Service) image(ctx context.Context, source string) (Asset, error) {
-	if asset, ok := s.images.get(source, s.now()); ok {
+	if asset, ok := s.images.Get(source, s.now()); ok {
 		return asset, nil
 	}
 	return share[Asset](ctx, &s.flights, "image|"+source, func() (Asset, error) {
 		target, err := validURL(source)
 		if err != nil {
-			s.images.put(source, Asset{}, s.now().Add(failedImageTTL))
+			s.images.Put(source, Asset{}, s.now().Add(failedImageTTL))
 			return Asset{}, nil
 		}
 		asset, err := s.fetchImage(context.Background(), target)
@@ -282,11 +282,11 @@ func (s *Service) image(ctx context.Context, source string) (Asset, error) {
 			return Asset{}, apperr.Unavailable("too many link previews are loading, try again shortly")
 		}
 		if err != nil {
-			s.images.put(source, Asset{}, s.now().Add(failedImageTTL))
+			s.images.Put(source, Asset{}, s.now().Add(failedImageTTL))
 			return Asset{}, nil
 		}
 		if len(asset.Body) <= maxCachedImageBytes {
-			s.images.put(source, asset, s.now().Add(imageTTL))
+			s.images.Put(source, asset, s.now().Add(imageTTL))
 		}
 		return asset, nil
 	})
@@ -419,58 +419,6 @@ func mediaTypeOf(response *http.Response) string {
 		return ""
 	}
 	return strings.ToLower(mediaType)
-}
-
-type cached[T any] struct {
-	key     string
-	value   T
-	expires time.Time
-}
-
-type cache[T any] struct {
-	mu      sync.Mutex
-	limit   int
-	entries map[string]*list.Element
-	recency *list.List
-}
-
-func newCache[T any](limit int) *cache[T] {
-	return &cache[T]{limit: limit, entries: map[string]*list.Element{}, recency: list.New()}
-}
-
-func (c *cache[T]) get(key string, now time.Time) (T, bool) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	var zero T
-	element, ok := c.entries[key]
-	if !ok {
-		return zero, false
-	}
-	entry := element.Value.(cached[T])
-	if now.After(entry.expires) {
-		c.recency.Remove(element)
-		delete(c.entries, key)
-		return zero, false
-	}
-	c.recency.MoveToFront(element)
-	return entry.value, true
-}
-
-func (c *cache[T]) put(key string, value T, expires time.Time) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	entry := cached[T]{key: key, value: value, expires: expires}
-	if element, ok := c.entries[key]; ok {
-		element.Value = entry
-		c.recency.MoveToFront(element)
-		return
-	}
-	c.entries[key] = c.recency.PushFront(entry)
-	for c.recency.Len() > c.limit {
-		oldest := c.recency.Back()
-		c.recency.Remove(oldest)
-		delete(c.entries, oldest.Value.(cached[T]).key)
-	}
 }
 
 type ownerSlots struct {

@@ -4372,6 +4372,65 @@ abstract class Polder extends ChopperService {
     ),
   });
 
+  ///A map centred on an address or place, drawn by the server
+  ///@param location An address or place, looked up to centre the map on
+  ///@param width Width in logical pixels
+  ///@param height Height in logical pixels
+  ///@param scale Pixel density; 2 and up get a map twice the size showing the same area
+  Future<chopper.Response<String>> getPlaceMap({required String? location, int? width, int? height, int? scale}) {
+    return _getPlaceMap(location: location, width: width, height: height, scale: scale);
+  }
+
+  ///A map centred on an address or place, drawn by the server
+  ///@param location An address or place, looked up to centre the map on
+  ///@param width Width in logical pixels
+  ///@param height Height in logical pixels
+  ///@param scale Pixel density; 2 and up get a map twice the size showing the same area
+  @GET(path: '/api/v1/places/map')
+  Future<chopper.Response<String>> _getPlaceMap({
+    @Query('location') required String? location,
+    @Query('width') int? width,
+    @Query('height') int? height,
+    @Query('scale') int? scale,
+    @chopper.Tag()
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary: 'A map centred on an address or place, drawn by the server',
+      operationId: 'getPlaceMap',
+      consumes: [],
+      produces: [],
+      security: ["bearer"],
+      tags: ["places"],
+      deprecated: false,
+    ),
+  });
+
+  ///Addresses and places matching what has been typed, for autocomplete
+  ///@param q What has been typed of an address or place so far
+  Future<chopper.Response<PlaceSuggestions>> suggestPlaces({required String? q}) {
+    generatedMapping.putIfAbsent(PlaceSuggestions, () => PlaceSuggestions.fromJsonFactory);
+
+    return _suggestPlaces(q: q);
+  }
+
+  ///Addresses and places matching what has been typed, for autocomplete
+  ///@param q What has been typed of an address or place so far
+  @GET(path: '/api/v1/places/suggestions')
+  Future<chopper.Response<PlaceSuggestions>> _suggestPlaces({
+    @Query('q') required String? q,
+    @chopper.Tag()
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary: 'Addresses and places matching what has been typed, for autocomplete',
+      operationId: 'suggestPlaces',
+      consumes: [],
+      produces: [],
+      security: ["bearer"],
+      tags: ["places"],
+      deprecated: false,
+    ),
+  });
+
   ///What a share link points to; hidden while it needs a password
   ///@param code
   Future<chopper.Response<LinkInfo>> getPublicLink({required String? code}) {

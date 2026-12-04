@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "package:calendar_views/l10n/generated/calendar_localizations.dart";
 import "package:calendar_views/src/model/calendar_event.dart";
+import "package:calendar_views/src/source/calendar_places.dart";
 import "package:calendar_views/src/state/calendar_actions.dart";
 import "package:calendar_views/src/views/calendar_style.dart";
 import "package:calendar_views/src/views/event_presentation.dart";
@@ -109,6 +110,7 @@ class EventSurface extends StatelessWidget {
     this.radius = CalendarStyle.tagRadius,
     this.accent = 3,
     this.declined = false,
+    this.showsMap = false,
     super.key,
   });
 
@@ -117,6 +119,9 @@ class EventSurface extends StatelessWidget {
   final double radius;
   final double accent;
   final bool declined;
+
+  /// Whether the event's location shows as a faded map behind the content.
+  final bool showsMap;
   final VoidCallback? onTap;
   final Widget child;
 
@@ -124,33 +129,68 @@ class EventSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = CalendarStyle.of(context);
     final fill = Color.alphaBlend(CalendarStyle.tint(context, color), style.panel);
+    final location = showsMap && !declined ? event?.location?.trim() ?? "" : "";
+    final content = InkWell(
+      onTap: onTap == null
+          ? null
+          : () {
+              if (event case final event?) EventOrigin.remember(context, event, radius: radius);
+              onTap!();
+            },
+      child: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: accent),
+            child: child,
+          ),
+          if (accent > 0)
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: accent,
+              child: ColoredBox(color: declined ? color.withValues(alpha: 0.4) : color),
+            ),
+        ],
+      ),
+    );
     return Material(
       color: declined ? style.panel : fill,
       shape: CalendarStyle.squircle(radius, side: CalendarStyle.tintedSide(color)),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap == null
-            ? null
-            : () {
-                if (event case final event?) EventOrigin.remember(context, event, radius: radius);
-                onTap!();
-              },
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsetsDirectional.only(start: accent),
-              child: child,
+      child: Stack(
+        children: [
+          if (location.isNotEmpty)
+            Positioned.fill(
+              child: _MapBackdrop(location: location, veil: fill),
             ),
-            if (accent > 0)
-              PositionedDirectional(
-                start: 0,
-                top: 0,
-                bottom: 0,
-                width: accent,
-                child: ColoredBox(color: declined ? color.withValues(alpha: 0.4) : color),
-              ),
-          ],
-        ),
+          Material(type: MaterialType.transparency, child: content),
+        ],
+      ),
+    );
+  }
+}
+
+class _MapBackdrop extends ConsumerWidget {
+  const _MapBackdrop({required this.location, required this.veil});
+
+  static const _size = Size(320, 160);
+  static const _veilOpacity = 0.7;
+
+  final String location;
+  final Color veil;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final places = ref.watch(calendarPlacesProvider);
+    if (places == null) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          places.map(location, _size, attributed: false),
+          ColoredBox(color: veil.withValues(alpha: _veilOpacity)),
+        ],
       ),
     );
   }
@@ -183,6 +223,7 @@ class EventBlock extends StatelessWidget {
         color: color,
         event: event,
         declined: isDeclined(event),
+        showsMap: true,
         onTap: onTap == null ? null : () => onTap!(event),
         child: LayoutBuilder(
           builder: (context, constraints) {

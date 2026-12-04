@@ -4350,6 +4350,67 @@ final class _$Polder extends Polder {
   }
 
   @override
+  Future<Response<String>> _getPlaceMap({
+    required String? location,
+    int? width,
+    int? height,
+    int? scale,
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary: 'A map centred on an address or place, drawn by the server',
+      operationId: 'getPlaceMap',
+      consumes: [],
+      produces: [],
+      security: ["bearer"],
+      tags: ["places"],
+      deprecated: false,
+    ),
+  }) {
+    final Uri $url = Uri.parse('/api/v1/places/map');
+    final Map<String, dynamic> $params = <String, dynamic>{
+      'location': location,
+      'width': width,
+      'height': height,
+      'scale': scale,
+    };
+    final Request $request = Request(
+      'GET',
+      $url,
+      client.baseUrl,
+      parameters: $params,
+      tag: swaggerMetaData,
+    );
+    return client.send<String, String>($request);
+  }
+
+  @override
+  Future<Response<PlaceSuggestions>> _suggestPlaces({
+    required String? q,
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary:
+          'Addresses and places matching what has been typed, for autocomplete',
+      operationId: 'suggestPlaces',
+      consumes: [],
+      produces: [],
+      security: ["bearer"],
+      tags: ["places"],
+      deprecated: false,
+    ),
+  }) {
+    final Uri $url = Uri.parse('/api/v1/places/suggestions');
+    final Map<String, dynamic> $params = <String, dynamic>{'q': q};
+    final Request $request = Request(
+      'GET',
+      $url,
+      client.baseUrl,
+      parameters: $params,
+      tag: swaggerMetaData,
+    );
+    return client.send<PlaceSuggestions, PlaceSuggestions>($request);
+  }
+
+  @override
   Future<Response<LinkInfo>> _getPublicLink({
     required String? code,
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(

@@ -6,6 +6,7 @@ export "package:calendar_views/src/model/calendar_info.dart";
 export "package:calendar_views/src/model/calendar_ref.dart";
 export "package:calendar_views/src/model/event_draft.dart";
 export "package:calendar_views/src/rrule/recurrence_rule.dart";
+export "package:calendar_views/src/source/calendar_places.dart";
 export "package:calendar_views/src/source/calendar_source.dart";
 export "package:calendar_views/src/state/calendar_actions.dart";
 export "package:calendar_views/src/state/calendar_providers.dart";

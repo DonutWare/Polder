@@ -314,6 +314,18 @@ abstract class CalendarLocalizations {
   /// **'Add location'**
   String get addLocation;
 
+  /// No description provided for @locationFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found on the map'**
+  String get locationFound;
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in maps'**
+  String get openInMaps;
+
   /// No description provided for @addDescription.
   ///
   /// In en, this message translates to:

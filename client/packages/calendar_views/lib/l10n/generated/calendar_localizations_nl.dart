@@ -129,6 +129,12 @@ class CalendarLocalizationsNl extends CalendarLocalizations {
   String get addLocation => 'Locatie toevoegen';
 
   @override
+  String get locationFound => 'Gevonden op de kaart';
+
+  @override
+  String get openInMaps => 'Openen in kaarten';
+
+  @override
   String get addDescription => 'Beschrijving toevoegen';
 
   @override

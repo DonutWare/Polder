@@ -29,6 +29,7 @@ import (
 	"polder-server/internal/logging"
 	"polder-server/internal/notifications"
 	"polder-server/internal/office"
+	"polder-server/internal/places"
 	"polder-server/internal/preview"
 	"polder-server/internal/recipes"
 	"polder-server/internal/search"
@@ -64,6 +65,7 @@ type API struct {
 	calendar      *calendar.Service
 	caldav        *caldav.Handler
 	linkPreviews  *linkpreview.Service
+	places        *places.Service
 	recipes       *recipes.Service
 	groups        *groups.Service
 	sharing       *sharing.Service
@@ -116,6 +118,7 @@ type Dependencies struct {
 	CalDAV                 *caldav.Handler
 	PublicURL              string
 	LinkPreviews           *linkpreview.Service
+	Places                 *places.Service
 	Recipes                *recipes.Service
 	Groups                 *groups.Service
 	Sharing                *sharing.Service
@@ -156,6 +159,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		calendar:      deps.Calendar,
 		caldav:        deps.CalDAV,
 		linkPreviews:  deps.LinkPreviews,
+		places:        deps.Places,
 		recipes:       deps.Recipes,
 		groups:        deps.Groups,
 		sharing:       deps.Sharing,
@@ -445,6 +449,9 @@ func (a *API) routes(api huma.API) {
 	register(user, http.MethodGet, "/link-previews", "getLinkPreview", "Describe a web link with its title, summary and site, as the server sees it", a.linkPreview)
 	register(user, http.MethodGet, "/link-previews/image", "getLinkPreviewImage", "Get a web link's preview image or site icon, fetched by the server", a.linkPreviewImage,
 		withResponse(http.StatusOK, "Preview image", binaryContent("image/*")))
+	register(user, http.MethodGet, "/places/suggestions", "suggestPlaces", "Addresses and places matching what has been typed, for autocomplete", a.suggestPlaces)
+	register(user, http.MethodGet, "/places/map", "getPlaceMap", "A map centred on an address or place, drawn by the server", a.placeMap,
+		withResponse(http.StatusOK, "Map image", binaryContent("image/jpeg")))
 	register(user, http.MethodPost, "/recipes/import", "importRecipe", "Create a recipe note from a web page, with its ingredients, steps and images", a.importRecipe, created, maxBody(recipeBodyLimit))
 	register(user, http.MethodGet, "/links", "listShareLinks", "The logged-in user's share links", a.listShareLinks)
 	register(user, http.MethodPost, "/links", "createShareLink", "Create a share link to a file or folder", a.createShareLink, created)

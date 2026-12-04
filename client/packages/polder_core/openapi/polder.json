@@ -4176,6 +4176,44 @@
         ],
         "type": "object"
       },
+      "PlaceSuggestion": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "description": "The rest of its address, empty for countries and the like",
+            "type": "string"
+          },
+          "label": {
+            "description": "The place written out in full, for an event's location",
+            "type": "string"
+          },
+          "name": {
+            "description": "The place's own name, or its street when it has none",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "label"
+        ],
+        "type": "object"
+      },
+      "PlaceSuggestions": {
+        "additionalProperties": false,
+        "properties": {
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceSuggestion"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "places"
+        ],
+        "type": "object"
+      },
       "PollTokenBody": {
         "additionalProperties": false,
         "properties": {
@@ -16241,6 +16279,180 @@
         "summary": "Let the document editor open a file",
         "tags": [
           "office"
+        ]
+      }
+    },
+    "/api/v1/places/map": {
+      "get": {
+        "operationId": "getPlaceMap",
+        "parameters": [
+          {
+            "description": "An address or place, looked up to centre the map on",
+            "explode": false,
+            "in": "query",
+            "name": "location",
+            "required": true,
+            "schema": {
+              "description": "An address or place, looked up to centre the map on",
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Width in logical pixels",
+            "explode": false,
+            "in": "query",
+            "name": "width",
+            "schema": {
+              "description": "Width in logical pixels",
+              "format": "int64",
+              "maximum": 640,
+              "minimum": 32,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Height in logical pixels",
+            "explode": false,
+            "in": "query",
+            "name": "height",
+            "schema": {
+              "description": "Height in logical pixels",
+              "format": "int64",
+              "maximum": 320,
+              "minimum": 32,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pixel density; 2 and up get a map twice the size showing the same area",
+            "explode": false,
+            "in": "query",
+            "name": "scale",
+            "schema": {
+              "default": 1,
+              "description": "Pixel density; 2 and up get a map twice the size showing the same area",
+              "format": "int64",
+              "maximum": 3,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string",
+                  "x-contentMediaType": "application/octet-stream"
+                }
+              }
+            },
+            "description": "Map image",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Type": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A map centred on an address or place, drawn by the server",
+        "tags": [
+          "places"
+        ]
+      }
+    },
+    "/api/v1/places/suggestions": {
+      "get": {
+        "operationId": "suggestPlaces",
+        "parameters": [
+          {
+            "description": "What has been typed of an address or place so far",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "What has been typed of an address or place so far",
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceSuggestions"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Addresses and places matching what has been typed, for autocomplete",
+        "tags": [
+          "places"
         ]
       }
     },

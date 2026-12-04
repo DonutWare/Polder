@@ -9419,6 +9419,88 @@ extension $PersonExtension on Person {
 }
 
 @JsonSerializable(explicitToJson: true)
+class PlaceSuggestion {
+  const PlaceSuggestion({required this.address, required this.label, required this.name});
+
+  factory PlaceSuggestion.fromJson(Map<String, dynamic> json) => _$PlaceSuggestionFromJson(json);
+
+  static const toJsonFactory = _$PlaceSuggestionToJson;
+  Map<String, dynamic> toJson() => _$PlaceSuggestionToJson(this);
+
+  @JsonKey(name: 'address', includeIfNull: false)
+  final String address;
+  @JsonKey(name: 'label', includeIfNull: false)
+  final String label;
+  @JsonKey(name: 'name', includeIfNull: false)
+  final String name;
+  static const fromJsonFactory = _$PlaceSuggestionFromJson;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is PlaceSuggestion &&
+            (identical(other.address, address) || const DeepCollectionEquality().equals(other.address, address)) &&
+            (identical(other.label, label) || const DeepCollectionEquality().equals(other.label, label)) &&
+            (identical(other.name, name) || const DeepCollectionEquality().equals(other.name, name)));
+  }
+
+  @override
+  int get hashCode =>
+      const DeepCollectionEquality().hash(address) ^
+      const DeepCollectionEquality().hash(label) ^
+      const DeepCollectionEquality().hash(name) ^
+      runtimeType.hashCode;
+}
+
+extension $PlaceSuggestionExtension on PlaceSuggestion {
+  PlaceSuggestion copyWith({String? address, String? label, String? name}) {
+    return PlaceSuggestion(address: address ?? this.address, label: label ?? this.label, name: name ?? this.name);
+  }
+
+  PlaceSuggestion copyWithWrapped({Wrapped<String>? address, Wrapped<String>? label, Wrapped<String>? name}) {
+    return PlaceSuggestion(
+      address: (address != null ? address.value : this.address),
+      label: (label != null ? label.value : this.label),
+      name: (name != null ? name.value : this.name),
+    );
+  }
+}
+
+@JsonSerializable(explicitToJson: true)
+class PlaceSuggestions {
+  const PlaceSuggestions({required this.places});
+
+  factory PlaceSuggestions.fromJson(Map<String, dynamic> json) => _$PlaceSuggestionsFromJson(json);
+
+  static const toJsonFactory = _$PlaceSuggestionsToJson;
+  Map<String, dynamic> toJson() => _$PlaceSuggestionsToJson(this);
+
+  @JsonKey(name: 'places', includeIfNull: false, defaultValue: <PlaceSuggestion>[])
+  final List<PlaceSuggestion> places;
+  static const fromJsonFactory = _$PlaceSuggestionsFromJson;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is PlaceSuggestions &&
+            (identical(other.places, places) || const DeepCollectionEquality().equals(other.places, places)));
+  }
+
+  @override
+  int get hashCode => const DeepCollectionEquality().hash(places) ^ runtimeType.hashCode;
+}
+
+extension $PlaceSuggestionsExtension on PlaceSuggestions {
+  PlaceSuggestions copyWith({List<PlaceSuggestion>? places}) {
+    return PlaceSuggestions(places: places ?? this.places);
+  }
+
+  PlaceSuggestions copyWithWrapped({Wrapped<List<PlaceSuggestion>>? places}) {
+    return PlaceSuggestions(places: (places != null ? places.value : this.places));
+  }
+}
+
+@JsonSerializable(explicitToJson: true)
 class PollTokenBody {
   const PollTokenBody({required this.pollToken});
 

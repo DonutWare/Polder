@@ -129,6 +129,12 @@ class CalendarLocalizationsEn extends CalendarLocalizations {
   String get addLocation => 'Add location';
 
   @override
+  String get locationFound => 'Found on the map';
+
+  @override
+  String get openInMaps => 'Open in maps';
+
+  @override
   String get addDescription => 'Add description';
 
   @override

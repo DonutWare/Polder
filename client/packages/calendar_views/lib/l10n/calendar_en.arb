@@ -71,6 +71,8 @@
 	"scopeAll": "All events",
 	"ok": "OK",
 	"addLocation": "Add location",
+	"locationFound": "Found on the map",
+	"openInMaps": "Open in maps",
 	"addDescription": "Add description",
 	"addNotification": "Add notification",
 	"removeNotification": "Remove notification",

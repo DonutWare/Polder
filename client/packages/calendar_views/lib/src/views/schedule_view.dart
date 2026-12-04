@@ -523,6 +523,7 @@ class _ScheduleTile extends StatelessWidget {
           radius: CalendarStyle.controlRadius,
           accent: 4,
           declined: isDeclined(event),
+          showsMap: true,
           onTap: onTap == null ? null : () => onTap!(event),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: _heightForDuration()),

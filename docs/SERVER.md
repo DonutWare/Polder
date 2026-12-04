@@ -109,6 +109,22 @@ needs a [mail server](#email).
 | `calendarMaxEventBytes` | `POLDER_CALENDAR_MAX_EVENT_BYTES` | Largest event apps may store, in bytes (default 1 MiB) |
 | `calendarSubscriptionMinRefresh` | `POLDER_CALENDAR_SUBSCRIPTION_MIN_REFRESH` | Shortest time between refreshes of a subscribed feed (default `15m`) |
 | `calendarSubscriptionsAllowPrivate` | `POLDER_CALENDAR_SUBSCRIPTIONS_ALLOW_PRIVATE` | Allow subscribing to feeds on private networks, such as other services on the same LAN |
+
+### Places and maps
+
+The apps suggest addresses while an event's location is typed. Event details
+show a map of the location. Polder looks addresses up with a
+[Photon](https://github.com/komoot/photon) geocoder and draws maps from
+OpenStreetMap-style tiles. Apps only talk to Polder. By default Polder uses
+the public servers of Photon and OpenStreetMap, which are fine for light use.
+Point the settings at your own servers for heavier use. Set a setting to an
+empty string in `config.yaml` to turn that feature off.
+
+| Setting | Environment variable | Meaning |
+| --- | --- | --- |
+| `placesUrl` | `POLDER_PLACES_URL` | Photon server for address suggestions and map locations (default `https://photon.komoot.io`) |
+| `mapTilesUrl` | `POLDER_MAP_TILES_URL` | Map tiles, with `{z}`, `{x}` and `{y}` (default `https://tile.openstreetmap.org/{z}/{x}/{y}.png`) |
+
 ## Email
 
 With a mail server set, Polder sends email. Each one uses the server's name,

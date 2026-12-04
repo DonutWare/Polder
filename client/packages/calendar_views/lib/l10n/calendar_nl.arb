@@ -37,6 +37,8 @@
 	"scopeAll": "Alle afspraken",
 	"ok": "OK",
 	"addLocation": "Locatie toevoegen",
+	"locationFound": "Gevonden op de kaart",
+	"openInMaps": "Openen in kaarten",
 	"addDescription": "Beschrijving toevoegen",
 	"addNotification": "Melding toevoegen",
 	"removeNotification": "Melding verwijderen",

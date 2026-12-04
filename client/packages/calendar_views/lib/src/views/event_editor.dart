@@ -17,6 +17,7 @@ import "package:calendar_views/src/time/date_labels.dart";
 import "package:calendar_views/src/time/date_math.dart";
 import "package:calendar_views/src/views/calendar_style.dart";
 import "package:calendar_views/src/views/event_presentation.dart";
+import "package:calendar_views/src/views/location_field.dart";
 import "package:calendar_views/src/views/recurrence_dialog.dart";
 
 typedef EditedEvent = ({CalendarRef calendar, EventDraft draft});
@@ -321,7 +322,7 @@ class _EventEditorState extends State<EventEditor> {
             children: [
               _FieldRow(
                 leading: const Icon(IconsaxPlusLinear.location),
-                child: TextField(controller: _location, decoration: _plain(strings.addLocation)),
+                child: LocationField(controller: _location, decoration: _plain(strings.addLocation)),
               ),
               _FieldRow(
                 leading: const Icon(IconsaxPlusLinear.note_text),

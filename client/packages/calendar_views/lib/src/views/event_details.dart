@@ -5,6 +5,7 @@ import "package:iconsax_plus/iconsax_plus.dart";
 
 import "package:calendar_views/l10n/generated/calendar_localizations.dart";
 import "package:calendar_views/src/model/calendar_event.dart";
+import "package:calendar_views/src/source/calendar_places.dart";
 import "package:calendar_views/src/state/calendar_actions.dart";
 import "package:calendar_views/src/state/calendar_providers.dart";
 import "package:calendar_views/src/views/calendar_style.dart";
@@ -36,12 +37,14 @@ class EventDetails extends ConsumerWidget {
     final accent = Color.lerp(color, theme.colorScheme.onSurfaceVariant, 0.35)!;
     final style = CalendarStyle.of(context);
     final overlay = calendarReminders(calendar, allDay: event.allDay, own: event.reminders);
+    final places = ref.watch(calendarPlacesProvider);
     return IconTheme.merge(
       data: IconThemeData(color: accent),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (places != null && location.isNotEmpty) _LocationMap(places: places, location: location, pin: color),
           DecoratedBox(
             decoration: BoxDecoration(
               color: Color.alphaBlend(CalendarStyle.tint(context, color), style.panel),
@@ -121,7 +124,21 @@ class EventDetails extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (location.isNotEmpty)
-                    _DetailRow(icon: IconsaxPlusLinear.location, child: SelectableText(location)),
+                    _DetailRow(
+                      icon: IconsaxPlusLinear.location,
+                      child: Row(
+                        children: [
+                          Expanded(child: SelectableText(location)),
+                          if (places != null)
+                            IconButton(
+                              tooltip: strings.openInMaps,
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(IconsaxPlusLinear.routing_2),
+                              onPressed: () => places.open(location),
+                            ),
+                        ],
+                      ),
+                    ),
                   if (url.isNotEmpty) _DetailRow(icon: IconsaxPlusLinear.link_1, child: SelectableText(url)),
                   if (description.isNotEmpty)
                     _DetailRow(icon: IconsaxPlusLinear.note_text, child: SelectableText(description)),
@@ -157,6 +174,56 @@ class EventDetails extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _LocationMap extends StatelessWidget {
+  const _LocationMap({required this.places, required this.location, required this.pin});
+
+  static const _height = 140.0;
+  static const _widthStep = 64.0;
+  static const _widestMap = 640.0;
+  static const _pinSize = 32.0;
+
+  final CalendarPlaces places;
+  final String location;
+  final Color pin;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = ((constraints.maxWidth / _widthStep).ceil() * _widthStep).clamp(_widthStep, _widestMap);
+      return Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          places.map(location, Size(width, _height)),
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: () => places.open(location),
+                child: Semantics(button: true, label: CalendarLocalizations.of(context).openInMaps),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Center(
+                child: Transform.translate(
+                  offset: const Offset(0, -_pinSize / 2),
+                  child: Icon(
+                    IconsaxPlusBold.location,
+                    size: _pinSize,
+                    color: pin,
+                    shadows: const [Shadow(blurRadius: 6, color: Colors.black38)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 class _DetailRow extends StatelessWidget {

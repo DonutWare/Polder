@@ -1965,6 +1965,25 @@ Map<String, dynamic> _$PersonToJson(Person instance) => <String, dynamic>{
   'self': instance.self,
 };
 
+PlaceSuggestion _$PlaceSuggestionFromJson(Map<String, dynamic> json) =>
+    PlaceSuggestion(address: json['address'] as String, label: json['label'] as String, name: json['name'] as String);
+
+Map<String, dynamic> _$PlaceSuggestionToJson(PlaceSuggestion instance) => <String, dynamic>{
+  'address': instance.address,
+  'label': instance.label,
+  'name': instance.name,
+};
+
+PlaceSuggestions _$PlaceSuggestionsFromJson(Map<String, dynamic> json) => PlaceSuggestions(
+  places:
+      (json['places'] as List<dynamic>?)?.map((e) => PlaceSuggestion.fromJson(e as Map<String, dynamic>)).toList() ??
+      [],
+);
+
+Map<String, dynamic> _$PlaceSuggestionsToJson(PlaceSuggestions instance) => <String, dynamic>{
+  'places': instance.places.map((e) => e.toJson()).toList(),
+};
+
 PollTokenBody _$PollTokenBodyFromJson(Map<String, dynamic> json) =>
     PollTokenBody(pollToken: json['pollToken'] as String);
 

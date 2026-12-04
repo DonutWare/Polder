@@ -381,6 +381,9 @@ class PolderApi {
   Uri linkPreviewImageUrl(String url, LinkPreviewImageKind kind) =>
       _apiUrl(["link-previews", "image"], {"url": url, "kind": kind.name});
 
+  Uri placeMapUrl(String location, {required int width, required int height, required int scale}) =>
+      _apiUrl(["places", "map"], {"location": location, "width": "$width", "height": "$height", "scale": "$scale"});
+
   Uri publicLinkPreviewUrl(String code, String path, {required int size, required String previewId}) =>
       _apiUrl(["public", "links", code, "preview"], {"path": path, "size": "$size", ..._versioned(previewId)});
 
@@ -455,6 +458,11 @@ class PolderApi {
   );
 
   Future<LinkPreview> linkPreview(String url) async => (await _service.getLinkPreview(url: url)).body!.toModel();
+
+  Future<List<cal.PlaceSuggestion>> suggestPlaces(String query) async => [
+    for (final place in (await _service.suggestPlaces(q: query)).body!.places)
+      cal.PlaceSuggestion(name: place.name, address: place.address, label: place.label),
+  ];
 
   Future<FileEntry> importRecipe({String? url, String? content, required String folder}) async =>
       (await _service.importRecipe(

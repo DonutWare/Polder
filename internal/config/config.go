@@ -59,6 +59,11 @@ type Config struct {
 	PublicURL           string `yaml:"publicUrl"`
 	WebDAVAllowInsecure bool   `yaml:"webdavAllowInsecure"`
 
+	// PlacesURL is a Photon geocoder that suggests addresses and finds them on the map; empty turns
+	// both off. MapTilesURL names the map's tiles with {z}, {x} and {y}; empty turns maps off.
+	PlacesURL   string `yaml:"placesUrl"`
+	MapTilesURL string `yaml:"mapTilesUrl"`
+
 	CalendarMaxEventBytes             int           `yaml:"calendarMaxEventBytes"`
 	CalendarSubscriptionMinRefresh    time.Duration `yaml:"calendarSubscriptionMinRefresh"`
 	CalendarSubscriptionsAllowPrivate bool          `yaml:"calendarSubscriptionsAllowPrivate"`
@@ -99,6 +104,9 @@ func Default() Config {
 		OCRModelURL:        "https://github.com/tesseract-ocr/tessdata_fast/raw/main",
 		FFmpegPath:         "ffmpeg",
 		VideoHWAccel:       "auto",
+
+		PlacesURL:   "https://photon.komoot.io",
+		MapTilesURL: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 
 		CalendarMaxEventBytes:          1 << 20,
 		CalendarSubscriptionMinRefresh: 15 * time.Minute,
@@ -149,6 +157,8 @@ func (cfg *Config) mergeEnvironment() error {
 	cfg.VideoHWAccel = envOr("POLDER_VIDEO_HWACCEL", cfg.VideoHWAccel)
 	cfg.VideoHWAccelDevice = envOr("POLDER_VIDEO_HWACCEL_DEVICE", cfg.VideoHWAccelDevice)
 	cfg.PublicURL = envOr("POLDER_PUBLIC_URL", cfg.PublicURL)
+	cfg.PlacesURL = envOr("POLDER_PLACES_URL", cfg.PlacesURL)
+	cfg.MapTilesURL = envOr("POLDER_MAP_TILES_URL", cfg.MapTilesURL)
 	cfg.SMTPHost = envOr("POLDER_SMTP_HOST", cfg.SMTPHost)
 	cfg.SMTPUsername = envOr("POLDER_SMTP_USERNAME", cfg.SMTPUsername)
 	cfg.SMTPPassword = envOr("POLDER_SMTP_PASSWORD", cfg.SMTPPassword)
@@ -271,7 +281,7 @@ func (cfg Config) validate() error {
 			return fmt.Errorf("publicUrl: %q must be an https address without a path, such as https://files.example.com; http only works for localhost", cfg.PublicURL)
 		}
 	}
-	for name, value := range map[string]string{"collaboraUrl": cfg.CollaboraURL, "euroOfficeUrl": cfg.EuroOfficeURL, "wopiUrl": cfg.WOPIURL} {
+	for name, value := range map[string]string{"collaboraUrl": cfg.CollaboraURL, "euroOfficeUrl": cfg.EuroOfficeURL, "wopiUrl": cfg.WOPIURL, "placesUrl": cfg.PlacesURL, "mapTilesUrl": cfg.MapTilesURL} {
 		if value == "" {
 			continue
 		}

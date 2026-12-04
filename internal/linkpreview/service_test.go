@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"polder-server/internal/apperr"
 )
@@ -204,21 +203,5 @@ func TestCancelledRequestsDoNotCacheAnEmptyPage(t *testing.T) {
 	}
 	if page.Title != "Slow" {
 		t.Fatalf("cached an empty page: %+v", page)
-	}
-}
-
-func TestCacheEvictsTheLeastRecentlyUsed(t *testing.T) {
-	now := time.Now()
-	later := now.Add(time.Hour)
-	entries := newCache[int](2)
-	entries.put("a", 1, later)
-	entries.put("b", 2, later)
-	entries.get("a", now)
-	entries.put("c", 3, later)
-	if _, ok := entries.get("b", now); ok {
-		t.Fatal("kept the least recently used entry")
-	}
-	if _, ok := entries.get("a", now); !ok {
-		t.Fatal("evicted a recently used entry")
 	}
 }
