@@ -30,11 +30,18 @@ const (
 )
 
 type MapRequest struct {
+	// Location is an address or place to look up; without one the map centres on At.
 	Location string
+	At       Point
 	Width    int
 	Height   int
 	// Scale is 2 for screens with dense pixels, which get a map twice the size showing the same area.
 	Scale int
+}
+
+type Point struct {
+	Latitude  float64
+	Longitude float64
 }
 
 // Map draws the area around a location with the location at its centre, as a JPEG.
@@ -45,7 +52,7 @@ func (s *Service) Map(ctx context.Context, request MapRequest) ([]byte, error) {
 	if request.Width < minMapSide || request.Width > maxMapWidth || request.Height < minMapSide || request.Height > maxMapHeight {
 		return nil, apperr.Invalid("maps are %d to %d pixels wide and %d to %d high", minMapSide, maxMapWidth, minMapSide, maxMapHeight)
 	}
-	place, err := s.locate(ctx, request.Location)
+	place, err := s.centreOf(ctx, request)
 	if err != nil {
 		return nil, err
 	}
@@ -70,6 +77,16 @@ func (s *Service) Map(ctx context.Context, request MapRequest) ([]byte, error) {
 		return nil, apperr.Unavailable("the map could not be drawn right now")
 	}
 	return drawn.([]byte), nil
+}
+
+func (s *Service) centreOf(ctx context.Context, request MapRequest) (Place, error) {
+	if request.Location != "" {
+		return s.locate(ctx, request.Location)
+	}
+	if math.Abs(request.At.Latitude) > 90 || math.Abs(request.At.Longitude) > 180 {
+		return Place{}, apperr.Invalid("the coordinates are not on earth")
+	}
+	return Place{Latitude: request.At.Latitude, Longitude: request.At.Longitude, zoom: zoomFor("")}, nil
 }
 
 func (s *Service) draw(ctx context.Context, place Place, zoom, width, height int) ([]byte, error) {

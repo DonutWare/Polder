@@ -28,9 +28,6 @@ abstract final class CaptureFormat {
     return "${format.format(latitude)}, ${format.format(longitude)}";
   }
 
-  static String mapUrl(double latitude, double longitude) =>
-      "https://www.openstreetmap.org/?mlat=$latitude&mlon=$longitude#map=16/$latitude/$longitude";
-
   static String frameRate(double framesPerSecond, {String? locale}) =>
       "${NumberFormat("0.##", locale).format(framesPerSecond)} fps";
 

@@ -72,9 +72,15 @@ class ServerImageAccess {
     return _source(_api.linkPreviewImageUrl(url, kind), "link-preview/${kind.name}/$site");
   }
 
-  ServerImageSource placeMap(String location, {required int width, required int height, required int scale}) => _source(
-    _api.placeMapUrl(location, width: width, height: height, scale: scale),
-    "place-map/$width/$height/$scale/$location",
+  ServerImageSource placeMap({
+    String? location,
+    ({double latitude, double longitude})? at,
+    required int width,
+    required int height,
+    required int scale,
+  }) => _source(
+    _api.placeMapUrl(location: location, at: at, width: width, height: height, scale: scale),
+    "place-map/$width/$height/$scale/${location ?? "${at?.latitude},${at?.longitude}"}",
   );
 
   ServerImageSource _source(Uri url, String identity) => ServerImageSource(

@@ -15,7 +15,6 @@ dependencies:
   flutter_riverpod: ^3.4.3
   iconsax_plus: ^1.0.0
   intl: ^0.20.3
-  url_launcher: ^6.3.3
   calendar_views:
     path: ../calendar_views
   polder_core:

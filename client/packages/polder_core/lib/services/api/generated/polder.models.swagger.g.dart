@@ -1965,19 +1965,17 @@ Map<String, dynamic> _$PersonToJson(Person instance) => <String, dynamic>{
   'self': instance.self,
 };
 
-PlaceSuggestion _$PlaceSuggestionFromJson(Map<String, dynamic> json) =>
-    PlaceSuggestion(address: json['address'] as String, label: json['label'] as String, name: json['name'] as String);
+Place _$PlaceFromJson(Map<String, dynamic> json) =>
+    Place(address: json['address'] as String, label: json['label'] as String, name: json['name'] as String);
 
-Map<String, dynamic> _$PlaceSuggestionToJson(PlaceSuggestion instance) => <String, dynamic>{
+Map<String, dynamic> _$PlaceToJson(Place instance) => <String, dynamic>{
   'address': instance.address,
   'label': instance.label,
   'name': instance.name,
 };
 
 PlaceSuggestions _$PlaceSuggestionsFromJson(Map<String, dynamic> json) => PlaceSuggestions(
-  places:
-      (json['places'] as List<dynamic>?)?.map((e) => PlaceSuggestion.fromJson(e as Map<String, dynamic>)).toList() ??
-      [],
+  places: (json['places'] as List<dynamic>?)?.map((e) => Place.fromJson(e as Map<String, dynamic>)).toList() ?? [],
 );
 
 Map<String, dynamic> _$PlaceSuggestionsToJson(PlaceSuggestions instance) => <String, dynamic>{

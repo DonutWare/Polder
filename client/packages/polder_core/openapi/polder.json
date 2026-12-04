@@ -4176,7 +4176,7 @@
         ],
         "type": "object"
       },
-      "PlaceSuggestion": {
+      "Place": {
         "additionalProperties": false,
         "properties": {
           "address": {
@@ -4184,7 +4184,7 @@
             "type": "string"
           },
           "label": {
-            "description": "The place written out in full, for an event's location",
+            "description": "The place written out in full, such as for an event's location",
             "type": "string"
           },
           "name": {
@@ -4204,7 +4204,7 @@
         "properties": {
           "places": {
             "items": {
-              "$ref": "#/components/schemas/PlaceSuggestion"
+              "$ref": "#/components/schemas/Place"
             },
             "type": "array"
           }
@@ -16282,20 +16282,113 @@
         ]
       }
     },
+    "/api/v1/places/at": {
+      "get": {
+        "operationId": "getPlaceAt",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "latitude",
+            "required": true,
+            "schema": {
+              "format": "double",
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "longitude",
+            "required": true,
+            "schema": {
+              "format": "double",
+              "maximum": 180,
+              "minimum": -180,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Place"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The address nearest to a point, such as where a photo was taken",
+        "tags": [
+          "places"
+        ]
+      }
+    },
     "/api/v1/places/map": {
       "get": {
         "operationId": "getPlaceMap",
         "parameters": [
           {
-            "description": "An address or place, looked up to centre the map on",
+            "description": "An address or place, looked up to centre the map on; without one the map centres on latitude and longitude",
             "explode": false,
             "in": "query",
             "name": "location",
-            "required": true,
             "schema": {
-              "description": "An address or place, looked up to centre the map on",
+              "description": "An address or place, looked up to centre the map on; without one the map centres on latitude and longitude",
               "maxLength": 200,
               "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "latitude",
+            "schema": {
+              "format": "double",
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "longitude",
+            "schema": {
+              "format": "double",
+              "maximum": 180,
+              "minimum": -180,
+              "type": "number"
             }
           },
           {

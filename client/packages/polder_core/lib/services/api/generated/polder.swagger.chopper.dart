@@ -4350,8 +4350,41 @@ final class _$Polder extends Polder {
   }
 
   @override
+  Future<Response<Place>> _getPlaceAt({
+    required num? latitude,
+    required num? longitude,
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary:
+          'The address nearest to a point, such as where a photo was taken',
+      operationId: 'getPlaceAt',
+      consumes: [],
+      produces: [],
+      security: ["bearer"],
+      tags: ["places"],
+      deprecated: false,
+    ),
+  }) {
+    final Uri $url = Uri.parse('/api/v1/places/at');
+    final Map<String, dynamic> $params = <String, dynamic>{
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+    final Request $request = Request(
+      'GET',
+      $url,
+      client.baseUrl,
+      parameters: $params,
+      tag: swaggerMetaData,
+    );
+    return client.send<Place, Place>($request);
+  }
+
+  @override
   Future<Response<String>> _getPlaceMap({
-    required String? location,
+    String? location,
+    num? latitude,
+    num? longitude,
     int? width,
     int? height,
     int? scale,
@@ -4369,6 +4402,8 @@ final class _$Polder extends Polder {
     final Uri $url = Uri.parse('/api/v1/places/map');
     final Map<String, dynamic> $params = <String, dynamic>{
       'location': location,
+      'latitude': latitude,
+      'longitude': longitude,
       'width': width,
       'height': height,
       'scale': scale,

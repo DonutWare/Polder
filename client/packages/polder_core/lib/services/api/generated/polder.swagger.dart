@@ -4372,23 +4372,72 @@ abstract class Polder extends ChopperService {
     ),
   });
 
+  ///The address nearest to a point, such as where a photo was taken
+  ///@param latitude
+  ///@param longitude
+  Future<chopper.Response<Place>> getPlaceAt({required num? latitude, required num? longitude}) {
+    generatedMapping.putIfAbsent(Place, () => Place.fromJsonFactory);
+
+    return _getPlaceAt(latitude: latitude, longitude: longitude);
+  }
+
+  ///The address nearest to a point, such as where a photo was taken
+  ///@param latitude
+  ///@param longitude
+  @GET(path: '/api/v1/places/at')
+  Future<chopper.Response<Place>> _getPlaceAt({
+    @Query('latitude') required num? latitude,
+    @Query('longitude') required num? longitude,
+    @chopper.Tag()
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary: 'The address nearest to a point, such as where a photo was taken',
+      operationId: 'getPlaceAt',
+      consumes: [],
+      produces: [],
+      security: ["bearer"],
+      tags: ["places"],
+      deprecated: false,
+    ),
+  });
+
   ///A map centred on an address or place, drawn by the server
-  ///@param location An address or place, looked up to centre the map on
+  ///@param location An address or place, looked up to centre the map on; without one the map centres on latitude and longitude
+  ///@param latitude
+  ///@param longitude
   ///@param width Width in logical pixels
   ///@param height Height in logical pixels
   ///@param scale Pixel density; 2 and up get a map twice the size showing the same area
-  Future<chopper.Response<String>> getPlaceMap({required String? location, int? width, int? height, int? scale}) {
-    return _getPlaceMap(location: location, width: width, height: height, scale: scale);
+  Future<chopper.Response<String>> getPlaceMap({
+    String? location,
+    num? latitude,
+    num? longitude,
+    int? width,
+    int? height,
+    int? scale,
+  }) {
+    return _getPlaceMap(
+      location: location,
+      latitude: latitude,
+      longitude: longitude,
+      width: width,
+      height: height,
+      scale: scale,
+    );
   }
 
   ///A map centred on an address or place, drawn by the server
-  ///@param location An address or place, looked up to centre the map on
+  ///@param location An address or place, looked up to centre the map on; without one the map centres on latitude and longitude
+  ///@param latitude
+  ///@param longitude
   ///@param width Width in logical pixels
   ///@param height Height in logical pixels
   ///@param scale Pixel density; 2 and up get a map twice the size showing the same area
   @GET(path: '/api/v1/places/map')
   Future<chopper.Response<String>> _getPlaceMap({
-    @Query('location') required String? location,
+    @Query('location') String? location,
+    @Query('latitude') num? latitude,
+    @Query('longitude') num? longitude,
     @Query('width') int? width,
     @Query('height') int? height,
     @Query('scale') int? scale,

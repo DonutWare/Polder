@@ -4,8 +4,6 @@
 set -e
 
 CLIENT="$(cd "$(dirname "$0")/.." && pwd)"
-FLUTTER="$(command -v flutter)" || { echo "Error: flutter not found on PATH"; exit 1; }
-DART="$(dirname "$(readlink -f "$FLUTTER")")/cache/dart-sdk/bin/dart"
 
 if [ $# -gt 0 ]; then
     APPS=("$@")
@@ -17,7 +15,7 @@ else
 fi
 
 echo "Rendering artwork (icons, Android day icons, macOS Dock days, web favicons)"
-(cd "$CLIENT/tool" && flutter test icons/generate_icons.dart)
+(cd "$CLIENT/tool" && fvm flutter test icons/generate_icons.dart)
 
 for app in "${APPS[@]}"; do
     dir="$CLIENT/apps/$app"
@@ -26,9 +24,9 @@ for app in "${APPS[@]}"; do
         exit 1
     fi
     echo "Installing $app icons"
-    (cd "$dir" && "$DART" run icons_launcher:create >/dev/null)
+    (cd "$dir" && fvm dart run icons_launcher:create >/dev/null)
     if [ -f "$dir/icons_launcher-dev.yaml" ]; then
-        (cd "$dir" && "$DART" run icons_launcher:create --flavor dev >/dev/null)
+        (cd "$dir" && fvm dart run icons_launcher:create --flavor dev >/dev/null)
     fi
 done
 

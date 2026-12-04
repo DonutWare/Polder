@@ -57,7 +57,7 @@
 			"label": "Generate client code",
 			"detail": "build_runner for freezed / json / drift",
 			"type": "shell",
-			"command": "dart run build_runner build --delete-conflicting-outputs",
+			"command": "fvm dart run build_runner build --delete-conflicting-outputs",
 			"options": {
 				"cwd": "${workspaceFolder}/client/apps/polder"
 			},
@@ -76,7 +76,7 @@
 			"label": "Watch client code",
 			"detail": "build_runner in watch mode",
 			"type": "shell",
-			"command": "dart run build_runner watch --delete-conflicting-outputs",
+			"command": "fvm dart run build_runner watch --delete-conflicting-outputs",
 			"options": {
 				"cwd": "${workspaceFolder}/client/apps/polder"
 			},
@@ -102,7 +102,7 @@
 		{
 			"label": "Client: analyze",
 			"type": "shell",
-			"command": "flutter analyze",
+			"command": "fvm flutter analyze",
 			"options": {
 				"cwd": "${workspaceFolder}/client"
 			},
@@ -112,7 +112,7 @@
 			"label": "Client: test",
 			"detail": "Unit and widget tests, without the real server",
 			"type": "shell",
-			"command": "flutter test --exclude-tags integration",
+			"command": "fvm flutter test --exclude-tags integration",
 			"options": {
 				"cwd": "${workspaceFolder}/client/apps/polder"
 			},

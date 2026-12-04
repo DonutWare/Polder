@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
 	"strings"
@@ -84,12 +85,35 @@ func (s *Service) Suggest(ctx context.Context, query string) ([]Place, error) {
 	if len(query) > maxQueryLength {
 		return nil, apperr.Invalid("the address is too long")
 	}
-	key := strings.ToLower(query)
+	params := url.Values{"q": {query}, "limit": {fmt.Sprint(maxSuggestions)}}
+	return s.lookup(ctx, "/api", params, "search\x00"+strings.ToLower(query))
+}
+
+// AddressAt finds the address nearest to a point, such as where a photo was taken.
+func (s *Service) AddressAt(ctx context.Context, latitude, longitude float64) (Place, error) {
+	if !s.canSuggest() {
+		return Place{}, apperr.Unavailable("this server does not look up addresses")
+	}
+	if math.Abs(latitude) > 90 || math.Abs(longitude) > 180 {
+		return Place{}, apperr.Invalid("the coordinates are not on earth")
+	}
+	params := url.Values{"lat": {fmt.Sprint(latitude)}, "lon": {fmt.Sprint(longitude)}, "limit": {"1"}}
+	places, err := s.lookup(ctx, "/reverse", params, fmt.Sprintf("reverse\x00%.4f,%.4f", latitude, longitude))
+	if err != nil {
+		return Place{}, err
+	}
+	if len(places) == 0 {
+		return Place{}, apperr.NotFound("there is no known address there")
+	}
+	return places[0], nil
+}
+
+func (s *Service) lookup(ctx context.Context, path string, params url.Values, key string) ([]Place, error) {
 	if places, ok := s.searches.Get(key, s.now()); ok {
 		return places, nil
 	}
-	found, err, _ := s.flights.Do("search\x00"+key, func() (any, error) {
-		places, err := s.search(ctx, query)
+	found, err, _ := s.flights.Do(key, func() (any, error) {
+		places, err := s.fetchPlaces(ctx, path, params)
 		if err != nil {
 			return nil, err
 		}
@@ -132,12 +156,12 @@ type photonProperties struct {
 	Country     string `json:"country"`
 }
 
-func (s *Service) search(ctx context.Context, query string) ([]Place, error) {
-	endpoint, err := url.Parse(strings.TrimRight(s.options.GeocoderURL, "/") + "/api")
+func (s *Service) fetchPlaces(ctx context.Context, path string, params url.Values) ([]Place, error) {
+	endpoint, err := url.Parse(strings.TrimRight(s.options.GeocoderURL, "/") + path)
 	if err != nil {
 		return nil, err
 	}
-	endpoint.RawQuery = url.Values{"q": {query}, "limit": {fmt.Sprint(maxSuggestions)}}.Encode()
+	endpoint.RawQuery = params.Encode()
 	var body photonResponse
 	if err := s.getJSON(ctx, endpoint.String(), &body); err != nil {
 		return nil, err

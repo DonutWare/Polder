@@ -381,8 +381,30 @@ class PolderApi {
   Uri linkPreviewImageUrl(String url, LinkPreviewImageKind kind) =>
       _apiUrl(["link-previews", "image"], {"url": url, "kind": kind.name});
 
-  Uri placeMapUrl(String location, {required int width, required int height, required int scale}) =>
-      _apiUrl(["places", "map"], {"location": location, "width": "$width", "height": "$height", "scale": "$scale"});
+  Future<String?> addressAt(({double latitude, double longitude}) point) async {
+    try {
+      return (await _service.getPlaceAt(latitude: point.latitude, longitude: point.longitude)).body!.label;
+    } on NotFoundException {
+      return null;
+    }
+  }
+
+  Uri placeMapUrl({
+    String? location,
+    ({double latitude, double longitude})? at,
+    required int width,
+    required int height,
+    required int scale,
+  }) => _apiUrl(
+    ["places", "map"],
+    {
+      "location": ?location,
+      if (at != null) ...{"latitude": "${at.latitude}", "longitude": "${at.longitude}"},
+      "width": "$width",
+      "height": "$height",
+      "scale": "$scale",
+    },
+  );
 
   Uri publicLinkPreviewUrl(String code, String path, {required int size, required String previewId}) =>
       _apiUrl(["public", "links", code, "preview"], {"path": path, "size": "$size", ..._versioned(previewId)});

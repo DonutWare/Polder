@@ -25,6 +25,14 @@ func fakeServers(t *testing.T, searches, tiles *atomic.Int32) Options {
 	t.Helper()
 	geocoder := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		searches.Add(1)
+		if r.URL.Path == "/reverse" {
+			if r.URL.Query().Get("lat") == "0" {
+				w.Write([]byte(`{"features":[]}`))
+				return
+			}
+			w.Write([]byte(museum))
+			return
+		}
 		if r.URL.Query().Get("q") == "nowhere" {
 			w.Write([]byte(`{"features":[]}`))
 			return
@@ -68,6 +76,27 @@ func TestSuggestFormatsAndDeduplicatesPlaces(t *testing.T) {
 	}
 }
 
+func TestAddressAtFindsTheNearestPlace(t *testing.T) {
+	var searches, tiles atomic.Int32
+	service := New(fakeServers(t, &searches, &tiles))
+	place, err := service.AddressAt(context.Background(), 52.35966, 4.88427)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := place.Label(); got != "Rijksmuseum, Museumstraat 1, 1071 XX Amsterdam, Nederland" {
+		t.Fatalf("label = %q", got)
+	}
+	if _, err := service.AddressAt(context.Background(), 52.359661, 4.884271); err != nil {
+		t.Fatal(err)
+	}
+	if searches.Load() != 1 {
+		t.Fatalf("looked up %d times, want a point a few centimetres away answered from the cache", searches.Load())
+	}
+	if _, err := service.AddressAt(context.Background(), 0, 0); !apperr.Is(err, apperr.KindNotFound) {
+		t.Fatalf("err = %v, want not found", err)
+	}
+}
+
 func TestMapDrawsTheAreaAroundALocation(t *testing.T) {
 	var searches, tiles atomic.Int32
 	service := New(fakeServers(t, &searches, &tiles))
@@ -91,6 +120,21 @@ func TestMapDrawsTheAreaAroundALocation(t *testing.T) {
 	}
 	if tiles.Load() != drawnWith {
 		t.Fatal("drew the same map twice")
+	}
+}
+
+func TestMapCentresOnCoordinatesWithoutLookingThemUp(t *testing.T) {
+	var searches, tiles atomic.Int32
+	service := New(fakeServers(t, &searches, &tiles))
+	picture, err := service.Map(context.Background(), MapRequest{At: Point{Latitude: 52.35966, Longitude: 4.88427}, Width: 200, Height: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := jpeg.Decode(bytes.NewReader(picture)); err != nil {
+		t.Fatal(err)
+	}
+	if searches.Load() != 0 {
+		t.Fatal("looked up coordinates that were already known")
 	}
 }
 

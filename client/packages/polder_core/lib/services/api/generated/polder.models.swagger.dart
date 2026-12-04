@@ -9419,13 +9419,13 @@ extension $PersonExtension on Person {
 }
 
 @JsonSerializable(explicitToJson: true)
-class PlaceSuggestion {
-  const PlaceSuggestion({required this.address, required this.label, required this.name});
+class Place {
+  const Place({required this.address, required this.label, required this.name});
 
-  factory PlaceSuggestion.fromJson(Map<String, dynamic> json) => _$PlaceSuggestionFromJson(json);
+  factory Place.fromJson(Map<String, dynamic> json) => _$PlaceFromJson(json);
 
-  static const toJsonFactory = _$PlaceSuggestionToJson;
-  Map<String, dynamic> toJson() => _$PlaceSuggestionToJson(this);
+  static const toJsonFactory = _$PlaceToJson;
+  Map<String, dynamic> toJson() => _$PlaceToJson(this);
 
   @JsonKey(name: 'address', includeIfNull: false)
   final String address;
@@ -9433,12 +9433,12 @@ class PlaceSuggestion {
   final String label;
   @JsonKey(name: 'name', includeIfNull: false)
   final String name;
-  static const fromJsonFactory = _$PlaceSuggestionFromJson;
+  static const fromJsonFactory = _$PlaceFromJson;
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is PlaceSuggestion &&
+        (other is Place &&
             (identical(other.address, address) || const DeepCollectionEquality().equals(other.address, address)) &&
             (identical(other.label, label) || const DeepCollectionEquality().equals(other.label, label)) &&
             (identical(other.name, name) || const DeepCollectionEquality().equals(other.name, name)));
@@ -9452,13 +9452,13 @@ class PlaceSuggestion {
       runtimeType.hashCode;
 }
 
-extension $PlaceSuggestionExtension on PlaceSuggestion {
-  PlaceSuggestion copyWith({String? address, String? label, String? name}) {
-    return PlaceSuggestion(address: address ?? this.address, label: label ?? this.label, name: name ?? this.name);
+extension $PlaceExtension on Place {
+  Place copyWith({String? address, String? label, String? name}) {
+    return Place(address: address ?? this.address, label: label ?? this.label, name: name ?? this.name);
   }
 
-  PlaceSuggestion copyWithWrapped({Wrapped<String>? address, Wrapped<String>? label, Wrapped<String>? name}) {
-    return PlaceSuggestion(
+  Place copyWithWrapped({Wrapped<String>? address, Wrapped<String>? label, Wrapped<String>? name}) {
+    return Place(
       address: (address != null ? address.value : this.address),
       label: (label != null ? label.value : this.label),
       name: (name != null ? name.value : this.name),
@@ -9475,8 +9475,8 @@ class PlaceSuggestions {
   static const toJsonFactory = _$PlaceSuggestionsToJson;
   Map<String, dynamic> toJson() => _$PlaceSuggestionsToJson(this);
 
-  @JsonKey(name: 'places', includeIfNull: false, defaultValue: <PlaceSuggestion>[])
-  final List<PlaceSuggestion> places;
+  @JsonKey(name: 'places', includeIfNull: false, defaultValue: <Place>[])
+  final List<Place> places;
   static const fromJsonFactory = _$PlaceSuggestionsFromJson;
 
   @override
@@ -9491,11 +9491,11 @@ class PlaceSuggestions {
 }
 
 extension $PlaceSuggestionsExtension on PlaceSuggestions {
-  PlaceSuggestions copyWith({List<PlaceSuggestion>? places}) {
+  PlaceSuggestions copyWith({List<Place>? places}) {
     return PlaceSuggestions(places: places ?? this.places);
   }
 
-  PlaceSuggestions copyWithWrapped({Wrapped<List<PlaceSuggestion>>? places}) {
+  PlaceSuggestions copyWithWrapped({Wrapped<List<Place>>? places}) {
     return PlaceSuggestions(places: (places != null ? places.value : this.places));
   }
 }

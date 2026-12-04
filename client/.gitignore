@@ -48,3 +48,6 @@ app.*.map.json
 .widget_preview/
 
 /packages/*/pubspec.lock
+
+# fvm links the Flutter version pinned in .fvmrc here
+.fvm/

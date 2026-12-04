@@ -450,6 +450,7 @@ func (a *API) routes(api huma.API) {
 	register(user, http.MethodGet, "/link-previews/image", "getLinkPreviewImage", "Get a web link's preview image or site icon, fetched by the server", a.linkPreviewImage,
 		withResponse(http.StatusOK, "Preview image", binaryContent("image/*")))
 	register(user, http.MethodGet, "/places/suggestions", "suggestPlaces", "Addresses and places matching what has been typed, for autocomplete", a.suggestPlaces)
+	register(user, http.MethodGet, "/places/at", "getPlaceAt", "The address nearest to a point, such as where a photo was taken", a.placeAt)
 	register(user, http.MethodGet, "/places/map", "getPlaceMap", "A map centred on an address or place, drawn by the server", a.placeMap,
 		withResponse(http.StatusOK, "Map image", binaryContent("image/jpeg")))
 	register(user, http.MethodPost, "/recipes/import", "importRecipe", "Create a recipe note from a web page, with its ingredients, steps and images", a.importRecipe, created, maxBody(recipeBodyLimit))

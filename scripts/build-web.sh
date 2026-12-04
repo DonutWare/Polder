@@ -9,7 +9,7 @@ dist="$server_dir/internal/webui/dist"
 
 (
   cd "$client_dir"
-  flutter build web --release --no-web-resources-cdn --no-wasm-dry-run
+  fvm flutter build web --release --no-web-resources-cdn --no-wasm-dry-run
 )
 
 mkdir -p "$dist"

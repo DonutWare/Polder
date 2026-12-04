@@ -113,7 +113,8 @@ needs a [mail server](#email).
 ### Places and maps
 
 The apps suggest addresses while an event's location is typed. Event details
-show a map of the location. Polder looks addresses up with a
+show a map of the location. Photo details show the address where the photo was
+taken. Polder looks addresses up with a
 [Photon](https://github.com/komoot/photon) geocoder and draws maps from
 OpenStreetMap-style tiles. Apps only talk to Polder. By default Polder uses
 the public servers of Photon and OpenStreetMap, which are fine for light use.
@@ -122,7 +123,7 @@ empty string in `config.yaml` to turn that feature off.
 
 | Setting | Environment variable | Meaning |
 | --- | --- | --- |
-| `placesUrl` | `POLDER_PLACES_URL` | Photon server for address suggestions and map locations (default `https://photon.komoot.io`) |
+| `placesUrl` | `POLDER_PLACES_URL` | Photon server for address suggestions, photo addresses and map locations (default `https://photon.komoot.io`) |
 | `mapTilesUrl` | `POLDER_MAP_TILES_URL` | Map tiles, with `{z}`, `{x}` and `{y}` (default `https://tile.openstreetmap.org/{z}/{x}/{y}.png`) |
 
 ## Email
