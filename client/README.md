@@ -57,8 +57,11 @@ flutter run -d macos --flavor dev
 
 `dev` installs next to the release app with its own settings, data and stored login, so debugging never touches
 the live install. Android, iOS, macOS, Windows and Linux support it; the web has a single build. Builds without
-`--flavor` use `prod`. Icons come from `icons_launcher.yaml` (`dart run icons_launcher:create`) and
-`icons_launcher-dev.yaml` (`dart run icons_launcher:create --flavor dev`).
+`--flavor` use `prod`.
+
+Icon artwork lives in `tool/lib/icon_artwork.dart`. `scripts/generate_icons.sh [app ...]` renders it and installs
+it on every platform through `icons_launcher.yaml` and `icons_launcher-dev.yaml`, including the calendar's
+per-day icons (Android launcher aliases, macOS Dock, web favicons).
 
 The document editor is a webview (`flutter_inappwebview`). On Linux it uses WPE WebKit through
 `flutter_inappwebview_linux`, which needs the WPE WebKit libraries installed to build and run; see that package's

@@ -34,7 +34,7 @@
     (function () {
       var base = new URL(document.baseURI).pathname.replace(/\/$/, "");
       var path = location.pathname.slice(base.length);
-      var icons = { "/notes": "favicon-notes.png", "/cook": "favicon-notes.png", "/calendar": "favicon-calendar.png" };
+      var icons = { "/notes": "favicon-notes.png", "/cook": "favicon-notes.png", "/calendar": "favicon-calendar-" + new Date().getDate() + ".png" };
       var icon = icons[path];
       if (icon) document.querySelector('link[rel="icon"]').setAttribute("href", icon);
     })();

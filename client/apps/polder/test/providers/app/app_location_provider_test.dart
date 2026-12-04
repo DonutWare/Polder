@@ -14,9 +14,10 @@ void main() {
       appTitle(AppLocation.of(Uri.parse(location), extra), "Polder", localized);
 
   test("notes and calendar get their own favicon, everything else the default", () {
-    expect(faviconFor(AppSection.notes), "favicon-notes.png");
-    expect(faviconFor(AppSection.calendar), "favicon-calendar.png");
-    expect(faviconFor(AppSection.other), "favicon.png");
+    final today = DateTime(2026, 12, 4);
+    expect(faviconFor(AppSection.notes, today), "favicon-notes.png");
+    expect(faviconFor(AppSection.calendar, today), "favicon-calendar-4.png");
+    expect(faviconFor(AppSection.other, today), "favicon.png");
   });
 
   test("sections and the open folder, note or file lead the title", () {
