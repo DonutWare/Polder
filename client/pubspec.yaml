@@ -25,6 +25,9 @@ workspace:
 dependency_overrides:
   flutter_web_auth_2_desktop_webview:
     path: packages/flutter_web_auth_2_desktop_webview_stub
+  # 1.2.0-beta.3 with its macOS minimum raised to 10.15, so it compiles with Xcode 26.
+  flutter_inappwebview_macos:
+    path: packages/flutter_inappwebview_macos
   media_kit:
     git:
       url: https://github.com/DonutWare/media-kit.git

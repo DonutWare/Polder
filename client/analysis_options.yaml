@@ -6,6 +6,7 @@ formatter:
 analyzer:
   exclude:
     - "**/build/**"
+    - "packages/flutter_inappwebview_macos/**"
     - "**/.dart_tool/**"
     - "**/*.g.dart"
     - "**/*.freezed.dart"
