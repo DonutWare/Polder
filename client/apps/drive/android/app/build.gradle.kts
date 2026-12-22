@@ -62,6 +62,7 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
+            proguardFiles("proguard-rules.pro")
         }
     }
 }
