@@ -1,20 +1,12 @@
-import "package:flutter/widgets.dart";
-
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "package:polder_core/models/file_entry.dart";
 import "package:polder_notes/providers/notes/notes_tag_filter_provider.dart";
 import "package:polder_notes/providers/notes/notes_tree_provider.dart";
-import "package:polder_core/providers/account_provider.dart";
 import "package:polder_core/providers/service_providers.dart";
 import "package:polder_core/services/storage/preferences_store.dart";
 
 enum NotesViewMode { tree, grid }
-
-final notesScrollPositionsProvider = Provider<PageStorageBucket>((ref) {
-  ref.watch(currentAccountProvider.select((account) => account?.id));
-  return PageStorageBucket();
-});
 
 final notesViewModeProvider = NotifierProvider<NotesViewModeNotifier, NotesViewMode>(NotesViewModeNotifier.new);
 

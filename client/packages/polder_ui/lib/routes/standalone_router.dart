@@ -20,6 +20,7 @@ GoRouter createStandaloneRouter(
   required String settings,
   required String Function(BuildContext context) title,
   required LocationBuilder home,
+  GoRouterRedirect? homeRedirect,
   LocationBuilder? sidebar,
   LocationBuilder? rail,
   LocationBuilder? railFooter,
@@ -54,7 +55,7 @@ GoRouter createStandaloneRouter(
           child: wrapShellChild?.call(child) ?? child,
         ),
         routes: [
-          standalonePage(signIn.home, (location) => UpScope(child: home(location))),
+          standalonePage(signIn.home, (location) => UpScope(child: home(location)), redirect: homeRedirect),
           standalonePage(settings, (_) => UpScope(child: StandaloneSettingsScreen(groups: settingsGroups))),
           ...routes,
         ],
@@ -68,7 +69,8 @@ GoRouter createStandaloneRouter(
   return router;
 }
 
-GoRoute standalonePage(String path, LocationBuilder page) => GoRoute(
+GoRoute standalonePage(String path, LocationBuilder page, {GoRouterRedirect? redirect}) => GoRoute(
   path: path,
+  redirect: redirect,
   pageBuilder: (_, state) => MaterialPage<void>(key: state.pageKey, child: page(state.uri)),
 );

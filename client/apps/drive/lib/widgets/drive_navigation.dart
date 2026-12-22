@@ -3,6 +3,7 @@ import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
 import "package:iconsax_plus/iconsax_plus.dart";
+import "package:polder_core/util/remote_path.dart";
 import "package:polder_drive/providers/sync/sync_platform_provider.dart";
 import "package:polder_drive/routes/drive_routes.dart";
 import "package:polder_ui/screens/settings/standalone_settings_screen.dart";
@@ -20,6 +21,9 @@ class DriveDestination {
   final String Function(BuildContext context) label;
 
   bool isAt(Uri location) => location.path == route || location.path.startsWith("$route/");
+
+  String routeFrom(Uri location) =>
+      route == DriveRoutes.files && isAt(location) ? DriveRoutes.filesAt(RemotePath.root) : route;
 }
 
 final driveDestinationsProvider = Provider<List<DriveDestination>>((ref) {
@@ -68,7 +72,7 @@ class DriveSidebar extends ConsumerWidget {
                 icon: destination.isAt(location) ? destination.selectedIcon : destination.icon,
                 label: destination.label(context),
                 selected: destination.isAt(location),
-                onTap: () => context.go(destination.route),
+                onTap: () => context.go(destination.routeFrom(location)),
               ),
           ],
         ),
@@ -93,7 +97,7 @@ class DriveRail extends ConsumerWidget {
           selectedIcon: destination.selectedIcon,
           label: destination.label(context),
           selected: destination.isAt(location),
-          onTap: () => context.go(destination.route),
+          onTap: () => context.go(destination.routeFrom(location)),
         ),
     ],
   );
@@ -113,7 +117,8 @@ class DriveSheetItems extends ConsumerWidget {
           leading: Icon(destination.isAt(location) ? destination.selectedIcon : destination.icon),
           title: Text(destination.label(context)),
           selected: destination.isAt(location),
-          onTap: () => SideSheetDrawer.of(context).dismissThen((context) => context.go(destination.route)),
+          onTap: () =>
+              SideSheetDrawer.of(context).dismissThen((context) => context.go(destination.routeFrom(location))),
         ),
     ],
   );

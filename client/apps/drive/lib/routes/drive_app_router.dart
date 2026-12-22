@@ -19,18 +19,17 @@ import "package:polder_drive_app/routes/drive_app_routes.dart";
 import "package:polder_drive_app/widgets/drive_navigation.dart";
 
 final driveRouterProvider = Provider<GoRouter>((ref) {
-  final shellRoutes = driveShellRoutes(BrowsedPathMemory());
+  final shellRoutes = driveShellRoutes(ref);
   return createStandaloneRouter(
     ref,
     signIn: DriveAppRoutes.signIn,
     settings: DriveAppRoutes.settings,
     title: (context) => AppLocalizations.of(context).navFiles,
-    home: (location) => UpScope(
-      child: BrowserStack(
-        path: location.queryParameters[DriveRoutes.pathParameter] ?? RemotePath.root,
-        select: location.queryParameters[DriveRoutes.selectParameter],
-      ),
+    home: (location) => BrowserStack(
+      path: location.queryParameters[DriveRoutes.pathParameter] ?? RemotePath.root,
+      select: location.queryParameters[DriveRoutes.selectParameter],
     ),
+    homeRedirect: (_, state) => ref.read(browsedPathMemoryProvider).redirectToBrowsedPath(state.uri),
     sidebar: (location) => DriveSidebar(location: location),
     rail: (location) => DriveRail(location: location),
     railFooter: (location) => SettingsRailTile(location: location),

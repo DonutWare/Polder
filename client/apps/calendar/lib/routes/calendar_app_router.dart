@@ -1,5 +1,6 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
+import "package:polder_calendar/calendar_locations.dart";
 import "package:polder_calendar/screens/calendar/calendar_screen.dart";
 import "package:polder_calendar/screens/calendar/widgets/calendar_navigation.dart";
 import "package:polder_calendar/screens/settings/widgets/calendars_group.dart";
@@ -17,6 +18,8 @@ final calendarRouterProvider = Provider<GoRouter>(
     settings: CalendarAppRoutes.settings,
     title: (context) => AppLocalizations.of(context).navCalendar,
     home: (location) => CalendarScreen.at(location, showSidebar: false),
+    homeRedirect: (_, state) =>
+        ref.read(viewedDateMemoryProvider).redirectToViewedDate(state.uri, CalendarAppRoutes.calendar),
     sidebar: (location) => CalendarNavigationSidebar(location: location),
     rail: (location) => CalendarNavigationRail(location: location),
     railFooter: (location) => SettingsRailTile(location: location),

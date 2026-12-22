@@ -15,6 +15,7 @@ import "package:polder_notes/screens/notes/widgets/notes_grid.dart";
 import "package:polder_notes/screens/notes/widgets/notes_tag_filter.dart";
 import "package:polder_notes/screens/notes/widgets/notes_tree.dart";
 import "package:polder_notes/providers/notes/notes_tag_filter_provider.dart";
+import "package:polder_ui/providers/app/scroll_positions_provider.dart";
 import "package:polder_ui/util/adaptive_layout/adaptive_layout.dart";
 import "package:polder_ui/util/localization_helper.dart";
 import "package:polder_core/util/remote_path.dart";
@@ -64,8 +65,7 @@ class _NotesSidebarState extends ConsumerState<NotesSidebar> {
   bool get _grid => widget.allowGrid && ref.watch(notesViewModeProvider) == NotesViewMode.grid;
 
   @override
-  Widget build(BuildContext context) =>
-      PageStorage(bucket: ref.watch(notesScrollPositionsProvider), child: _panel(context));
+  Widget build(BuildContext context) => PageStorage(bucket: ref.watch(scrollPositionsProvider), child: _panel(context));
 
   Widget _panel(BuildContext context) {
     final searching = ref.watch(notesSearchQueryProvider).trim().isNotEmpty;

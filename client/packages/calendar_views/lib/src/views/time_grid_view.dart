@@ -55,7 +55,9 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
   void initState() {
     super.initState();
     final startHour = widget.range.contains(_now) ? math.max(0, _now.hour - 1) : 8;
-    _scroll = ScrollController(initialScrollOffset: startHour * widget.hourHeight);
+    final remembered = PageStorage.maybeOf(context)?.readState(context, identifier: _storageIdentifier);
+    _scroll = ScrollController(initialScrollOffset: remembered is double ? remembered : startHour * widget.hourHeight)
+      ..addListener(_rememberOffset);
     _clock = Timer.periodic(const Duration(minutes: 1), (_) => setState(() => _now = DateTime.now()));
     widget.nudges?.addListener(_nudged);
   }
@@ -75,6 +77,11 @@ class _TimeGridViewState extends ConsumerState<TimeGridView> {
     _scroll.dispose();
     super.dispose();
   }
+
+  Object get _storageIdentifier => (TimeGridView, widget.range, ref.read(calendarFocusProvider));
+
+  void _rememberOffset() =>
+      PageStorage.maybeOf(context)?.writeState(context, _scroll.offset, identifier: _storageIdentifier);
 
   void _nudged() => _scroll.nudgeBy(widget.nudges!.distance);
 

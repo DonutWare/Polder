@@ -17,6 +17,7 @@ import "package:polder/screens/admin/admin_screen.dart";
 import "package:polder_ui/screens/login/login_screen.dart";
 import "package:polder_notes/screens/notes/cooking/cooking_screen.dart";
 import "package:polder_notes/screens/notes/notes_screen.dart";
+import "package:polder_calendar/calendar_locations.dart";
 import "package:polder_calendar/screens/calendar/calendar_screen.dart";
 import "package:polder_drive/screens/search/open_search.dart";
 import "package:polder/screens/settings/settings_screen.dart";
@@ -24,7 +25,6 @@ import "package:polder_ui/screens/two_factor/two_factor_setup_screen.dart";
 import "package:polder/screens/groups/groups_screen.dart";
 import "package:polder/screens/shell/app_shell.dart";
 import "package:polder/screens/shell/sync_background_activator.dart";
-import "package:polder_core/util/remote_path.dart";
 import "package:polder_ui/routes/sign_in_routes.dart";
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -33,11 +33,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final continueOffline = ValueNotifier<bool>(ref.read(continueOfflineProvider));
   final twoFactorSetup = ValueNotifier<bool>(ref.read(twoFactorSetupRequiredProvider));
   final features = ValueNotifier<FeatureModes>(ref.read(resolvedFeatureModesProvider));
-  final browsed = BrowsedPathMemory();
-  ref.listen(accountProvider, (previous, next) {
-    if (previous?.value?.id != next.value?.id) browsed.path = RemotePath.root;
-    account.value = next;
-  });
+  ref.listen(accountProvider, (_, next) => account.value = next);
   ref.listen(isAdminProvider, (_, next) => isAdmin.value = next);
   ref.listen(continueOfflineProvider, (_, next) => continueOffline.value = next);
   ref.listen(twoFactorSetupRequiredProvider, (_, next) => twoFactorSetup.value = next);
@@ -66,13 +62,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (_, _, child) => AppShell(child: child),
         routes: [
-          ...driveShellRoutes(browsed),
+          ...driveShellRoutes(ref),
           _tab(
             path: AppRoutes.notes,
             page: (state) => UpScope(child: NotesScreen(notePath: state.uri.queryParameters[AppRoutes.pathParameter])),
           ),
           _tab(
             path: AppRoutes.calendar,
+            redirect: (_, state) =>
+                ref.read(viewedDateMemoryProvider).redirectToViewedDate(state.uri, AppRoutes.calendarLocations),
             page: (state) => UpScope(child: CalendarScreen.at(state.uri)),
           ),
           _route(

@@ -6,6 +6,7 @@ import "package:iconsax_plus/iconsax_plus.dart";
 import "package:polder_calendar/providers/calendar/calendar_providers.dart";
 import "package:polder_calendar/screens/calendar/widgets/calendar_settings.dart";
 import "package:polder_calendar/screens/calendar/widgets/calendar_sidebar.dart";
+import "package:polder_ui/providers/app/scroll_positions_provider.dart";
 import "package:polder_ui/theme/app_theme.dart";
 import "package:polder_ui/util/adaptive_layout/adaptive_layout.dart";
 import "package:polder_ui/util/localization_helper.dart";
@@ -58,9 +59,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   @override
   void didUpdateWidget(CalendarScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.date != widget.date || oldWidget.mode != widget.mode) _scrolledMonth = null;
+    if (_anchorOf(oldWidget) != _anchorOf(widget) || oldWidget.mode != widget.mode) _scrolledMonth = null;
     _openRequestedEvent();
   }
+
+  static DateTime _anchorOf(CalendarScreen screen) => (screen.date ?? DateTime.now()).dateOnly;
 
   void _openRequestedEvent() {
     final requested = widget.event;
@@ -75,7 +78,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     if (source == null || parts.length != 2) return;
     final [calendarId, eventId] = parts;
     final calendar = CalendarRef(sourceId: source.id, calendarId: calendarId);
-    final day = (widget.date ?? DateTime.now()).dateOnly;
+    final day = _anchorOf(widget);
     final CalendarEvent? event;
     try {
       final events = await source.events(
@@ -154,16 +157,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   : const SizedBox(width: double.infinity),
             ),
           Expanded(
-            child: CalendarView(
-              mode: mode,
-              anchor: anchor,
-              onNavigate: _navigate,
-              onEventTap: (event) => openCalendarEvent(context, event),
-              onDayTap: (day) => createCalendarEvent(context, day: day),
-              onCreate: (start) => createCalendarEvent(context, start: start),
-              onVisibleMonthChanged: _showScrolledMonth,
-              padding: scrollsUnderBar ? EdgeInsets.only(top: insets.top, bottom: insets.bottom) : EdgeInsets.zero,
-              autofocus: AdaptiveLayout.inputDeviceOf(context) != InputDevice.dPad,
+            child: PageStorage(
+              bucket: ref.watch(scrollPositionsProvider),
+              child: CalendarView(
+                mode: mode,
+                anchor: anchor,
+                onNavigate: _navigate,
+                onEventTap: (event) => openCalendarEvent(context, event),
+                onDayTap: (day) => createCalendarEvent(context, day: day),
+                onCreate: (start) => createCalendarEvent(context, start: start),
+                onVisibleMonthChanged: _showScrolledMonth,
+                padding: scrollsUnderBar ? EdgeInsets.only(top: insets.top, bottom: insets.bottom) : EdgeInsets.zero,
+                autofocus: AdaptiveLayout.inputDeviceOf(context) != InputDevice.dPad,
+              ),
             ),
           ),
         ],
@@ -176,7 +182,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final phone = AdaptiveLayout.isPhone(context);
     final single = AdaptiveLayout.isSingle(context);
     final mode = _mode(phone);
-    final anchor = (widget.date ?? DateTime.now()).dateOnly;
+    final anchor = _anchorOf(widget);
     final title = _title(mode, anchor);
     final shownMonth = _scrolledMonth ?? anchor;
     final strings = CalendarLocalizations.of(context);

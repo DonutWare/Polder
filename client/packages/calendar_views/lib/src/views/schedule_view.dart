@@ -42,9 +42,16 @@ class ScheduleView extends ConsumerStatefulWidget {
   ConsumerState<ScheduleView> createState() => _ScheduleViewState();
 }
 
+typedef _SchedulePlace = ({DateTime anchor, int section, double offset});
+
 class _ScheduleViewState extends ConsumerState<ScheduleView> {
-  final _scroll = ScrollController();
-  final _sections = <BuildContext, DateTime>{};
+  static const _centerSpacing = 8.0;
+
+  late final ScrollController _scroll;
+  final _sections = <BuildContext, int>{};
+  var _centerSection = 0;
+  var _centerLoaded = true;
+  var _awaitingLayout = false;
   DateTime? _visibleMonth;
 
   DateTime get anchor => widget.anchor;
@@ -52,8 +59,19 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_reportVisibleMonth);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reportVisibleMonth());
+    final remembered = PageStorage.maybeOf(context)?.readState(context, identifier: _storageIdentifier);
+    var offset = 0.0;
+    if (remembered is _SchedulePlace && remembered.anchor == anchor) {
+      _centerSection = remembered.section;
+      _centerLoaded = false;
+      offset = remembered.offset;
+    } else {
+      _remember((anchor: anchor, section: 0, offset: 0));
+    }
+    _scroll = ScrollController(initialScrollOffset: offset)..addListener(_scrolled);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_centerSection != 0) _reportMonthOf(_centerSection);
+    });
     widget.nudges?.addListener(_nudged);
   }
 
@@ -74,35 +92,71 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
 
   void _nudged() => _scroll.nudgeBy(widget.nudges!.distance);
 
-  void _register(BuildContext section, DateTime month) => _sections[section] = month;
+  void _register(BuildContext context, int section) => _sections[context] = section;
 
-  void _unregister(BuildContext section) => _sections.remove(section);
+  void _unregister(BuildContext context) => _sections.remove(context);
 
-  void _reportVisibleMonth() {
+  Object get _storageIdentifier => (ScheduleView, ref.read(calendarFocusProvider));
+
+  void _remember(_SchedulePlace place) =>
+      PageStorage.maybeOf(context)?.writeState(context, place, identifier: _storageIdentifier);
+
+  void _scrolled() {
+    if (_awaitingLayout) return;
+    _awaitingLayout = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recordPlace());
+  }
+
+  void _recordPlace() {
+    _awaitingLayout = false;
+    if (!mounted || !_scroll.hasClients) return;
+    final place = _placeAtTop();
+    _remember(place);
+    _reportMonthOf(place.section);
+  }
+
+  void _reportMonthOf(int section) {
     final report = widget.onVisibleMonthChanged;
-    final viewport = context.findRenderObject();
-    if (report == null || !mounted || viewport is! RenderBox || !viewport.hasSize) return;
-    final month = _monthAtTop(viewport);
-    if (month == null || month == _visibleMonth) return;
+    final month = _rangeOf(section).start.firstOfMonth;
+    if (report == null || !mounted || month == _visibleMonth) return;
     _visibleMonth = month;
     report(month);
   }
 
-  DateTime? _monthAtTop(RenderBox viewport) {
-    for (final MapEntry(key: section, value: month) in _sections.entries) {
-      final box = section.findRenderObject();
-      if (box is! RenderBox || !box.attached || !box.hasSize) continue;
-      final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
-      final line = (widget.padding?.top ?? 0) + 1;
-      if (top <= line && top + box.size.height > line) return month;
+  _SchedulePlace _placeAtTop() {
+    final viewport = context.findRenderObject();
+    final contentTop = widget.padding?.top ?? 0;
+    if (viewport is RenderBox && viewport.hasSize) {
+      for (final MapEntry(key: context, value: section) in _sections.entries) {
+        final box = context.findRenderObject();
+        if (box is! RenderBox || !box.attached || !box.hasSize) continue;
+        final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
+        final line = contentTop + 1;
+        if (top <= line && top + box.size.height > line) {
+          return (anchor: anchor, section: section, offset: contentTop + _centerSpacing - top);
+        }
+      }
     }
-    return null;
+    return (anchor: anchor, section: _centerSection, offset: _scroll.offset);
   }
 
   void _focus() {
     if (!_scroll.hasClients) return;
-    _scroll.animateTo(0, duration: const Duration(milliseconds: 450), curve: Curves.easeInOutCubic);
+    if (_centerSection == 0) {
+      _scroll.animateTo(0, duration: const Duration(milliseconds: 450), curve: Curves.easeInOutCubic);
+      return;
+    }
+    setState(() => _centerSection = 0);
+    _scroll.jumpTo(0);
+    _scrolled();
   }
+
+  bool _isCenterLoaded() {
+    final events = ref.watch(rangeEventsProvider(_rangeOf(_centerSection)));
+    return events.hasValue || events.hasError;
+  }
+
+  VisibleRange _rangeOf(int section) => section < 0 ? _before(-section - 1) : _after(section);
 
   VisibleRange _after(int index) {
     final month = anchor.firstOfMonth.addMonths(index);
@@ -117,6 +171,8 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
   @override
   Widget build(BuildContext context) {
     ref.listen(calendarFocusProvider, (_, _) => _focus());
+    _centerLoaded = _centerLoaded || _isCenterLoaded();
+    if (!_centerLoaded) return const Center(child: CircularProgressIndicator());
     final padding = widget.padding;
     final onEventTap = widget.onEventTap;
     final onDayTap = widget.onDayTap;
@@ -124,11 +180,17 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= ScheduleView._wideWidth;
         final horizontal = EdgeInsets.only(left: padding?.left ?? 0, right: padding?.right ?? 0);
-        Widget section(VisibleRange range, {bool leading = false}) => _TrackedSection(
-          month: range.start.firstOfMonth,
+        Widget sectionAt(int section) => _TrackedSection(
+          section: section,
           onMount: _register,
           onUnmount: _unregister,
-          child: _Section(range: range, wide: wide, leading: leading, onEventTap: onEventTap, onDayTap: onDayTap),
+          child: _Section(
+            range: _rangeOf(section),
+            wide: wide,
+            leading: section == 0,
+            onEventTap: onEventTap,
+            onDayTap: onDayTap,
+          ),
         );
         final top = padding?.top ?? 0;
         return CustomScrollView(
@@ -138,12 +200,12 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
           slivers: [
             SliverPadding(
               padding: horizontal,
-              sliver: SliverList.builder(itemBuilder: (context, index) => section(_before(index))),
+              sliver: SliverList.builder(itemBuilder: (context, index) => sectionAt(_centerSection - 1 - index)),
             ),
             SliverPadding(
               key: ScheduleView._center,
-              padding: horizontal + EdgeInsets.only(top: 8, bottom: (padding?.bottom ?? 0) + 96),
-              sliver: SliverList.builder(itemBuilder: (context, index) => section(_after(index), leading: index == 0)),
+              padding: horizontal + EdgeInsets.only(top: _centerSpacing, bottom: (padding?.bottom ?? 0) + 96),
+              sliver: SliverList.builder(itemBuilder: (context, index) => sectionAt(_centerSection + index)),
             ),
           ],
         );
@@ -153,10 +215,10 @@ class _ScheduleViewState extends ConsumerState<ScheduleView> {
 }
 
 class _TrackedSection extends StatefulWidget {
-  const _TrackedSection({required this.month, required this.onMount, required this.onUnmount, required this.child});
+  const _TrackedSection({required this.section, required this.onMount, required this.onUnmount, required this.child});
 
-  final DateTime month;
-  final void Function(BuildContext section, DateTime month) onMount;
+  final int section;
+  final void Function(BuildContext context, int section) onMount;
   final ValueChanged<BuildContext> onUnmount;
   final Widget child;
 
@@ -168,13 +230,13 @@ class _TrackedSectionState extends State<_TrackedSection> {
   @override
   void initState() {
     super.initState();
-    widget.onMount(context, widget.month);
+    widget.onMount(context, widget.section);
   }
 
   @override
   void didUpdateWidget(_TrackedSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.month != widget.month) widget.onMount(context, widget.month);
+    if (oldWidget.section != widget.section) widget.onMount(context, widget.section);
   }
 
   @override

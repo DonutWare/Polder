@@ -1,10 +1,12 @@
 import "package:material_ui/material_ui.dart";
 
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
 import "package:polder_core/models/document_editor.dart";
 import "package:polder_core/models/file_entry.dart";
 import "package:polder_core/models/media_gallery.dart";
 import "package:polder_core/models/scan_session.dart";
+import "package:polder_core/providers/account_provider.dart";
 import "package:polder_core/util/remote_path.dart";
 import "package:polder_notes/notes_locations.dart";
 import "package:polder_notes/screens/notes/cooking/cooking_screen.dart";
@@ -26,8 +28,20 @@ import "package:polder_drive/screens/viewer/drive_note_screen.dart";
 import "package:polder_drive/screens/viewer/media/polder_media_viewer.dart";
 import "package:polder_drive/screens/viewer/pdf_viewer_screen.dart";
 
+final browsedPathMemoryProvider = Provider<BrowsedPathMemory>((ref) {
+  ref.watch(currentAccountProvider.select((account) => account?.id));
+  return BrowsedPathMemory();
+});
+
 class BrowsedPathMemory {
-  String path = RemotePath.root;
+  var _path = RemotePath.root;
+
+  String? redirectToBrowsedPath(Uri location) {
+    final requested = location.queryParameters[DriveRoutes.pathParameter];
+    if (requested == null) return DriveRoutes.filesAt(_path);
+    _path = requested;
+    return null;
+  }
 }
 
 List<RouteBase> driveFullScreenRoutes() => [
@@ -83,15 +97,10 @@ List<RouteBase> driveNoteRoutes() => [
   ),
 ];
 
-List<RouteBase> driveShellRoutes(BrowsedPathMemory memory) => [
+List<RouteBase> driveShellRoutes(Ref ref) => [
   driveTab(
     path: DriveRoutes.files,
-    redirect: (_, state) {
-      final path = state.uri.queryParameters[DriveRoutes.pathParameter];
-      if (path == null) return DriveRoutes.filesAt(memory.path);
-      memory.path = path;
-      return null;
-    },
+    redirect: (_, state) => ref.read(browsedPathMemoryProvider).redirectToBrowsedPath(state.uri),
     page: (state) => UpScope(
       child: BrowserStack(
         path: state.uri.queryParameters[DriveRoutes.pathParameter] ?? RemotePath.root,

@@ -8,7 +8,7 @@ import "package:polder_core/providers/branding/branding_provider.dart";
 import "package:polder/providers/shell/shell_destinations_provider.dart";
 import "package:polder_drive/providers/sync/conflict_queue_provider.dart";
 import "package:polder/routes/app_routes.dart";
-import "package:polder_ui/routes/history_back.dart";
+import "package:polder_calendar/calendar_locations.dart";
 import "package:polder_ui/routes/up_scope.dart";
 import "package:polder_drive/screens/search/open_search.dart";
 import "package:polder/screens/shell/shell_destination_labels.dart";
@@ -20,8 +20,8 @@ import "package:polder_core/util/remote_path.dart";
 import "package:polder/widgets/auth/login_approval_dialog.dart";
 import "package:polder_ui/widgets/auth/two_factor_deadline_banner.dart";
 import "package:polder_ui/widgets/layout/adaptive.dart";
-import "package:polder_ui/widgets/navigation/intercept_back.dart";
 import "package:polder_ui/widgets/navigation/navigation_shell.dart";
+import "package:polder_ui/widgets/navigation/system_back_guard.dart";
 import "package:polder_ui/widgets/shared/quota_bar.dart";
 import "package:polder_ui/util/adaptive_layout/adaptive_layout.dart";
 
@@ -40,15 +40,9 @@ class AppShell extends ConsumerWidget {
     final router = GoRouter.of(context);
     final top = router.state.uri;
     final location = top.path;
-    final canExit =
-        !router.canPop() &&
-        AppRoutes.upFrom(top, single: true) == null &&
-        HistoryBack.previousFrom(context, location: top.toString()) == null;
     bool showsDestination(ShellDestination destination) =>
         location == destination.route || location.startsWith("${destination.route}/");
-    return ListenableBuilder(
-      listenable: InterceptBack.changes,
-      builder: (context, child) => PopScope(canPop: canExit && !InterceptBack.hasInterceptors, child: child!),
+    return SystemBackGuard(
       child: SyncBackgroundActivator(
         child: SideSheetDrawer(
           title: name,
@@ -75,8 +69,12 @@ class AppShell extends ConsumerWidget {
             selectedLauncher: stacked.indexWhere(showsDestination),
             onSelected: (index) {
               final destination = destinations[index];
-              final reselectedFiles = destination == ShellDestination.files && showsDestination(destination);
-              context.go(reselectedFiles ? AppRoutes.filesAt(RemotePath.root) : destination.route);
+              context.go(switch (destination) {
+                ShellDestination.files when showsDestination(destination) => AppRoutes.filesAt(RemotePath.root),
+                ShellDestination.calendar when top.queryParameters.containsKey(CalendarLocations.dateParameter) =>
+                  AppRoutes.calendarLocations.dateAt(DateTime.now()),
+                _ => destination.route,
+              });
             },
             onLaunch: (index) {
               final destination = stacked[index];

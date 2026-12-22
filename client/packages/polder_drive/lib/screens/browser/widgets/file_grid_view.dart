@@ -67,6 +67,7 @@ class _FileGridViewState extends State<FileGridView> {
       slots: [for (final item in widget.items) item.entry?.name],
       columns: _columnsFor(constraints.maxWidth - widget.padding.horizontal),
       child: GridView.builder(
+        key: PageStorageKey("files-grid:${widget.parentPath}"),
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: widget.padding,

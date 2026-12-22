@@ -5,6 +5,7 @@ import "package:polder_ui/util/adaptive_layout/adaptive_layout.dart";
 import "package:polder_ui/widgets/layout/adaptive.dart";
 import "package:polder_ui/widgets/navigation/account_sheet.dart";
 import "package:polder_ui/widgets/navigation/navigation_shell.dart";
+import "package:polder_ui/widgets/navigation/system_back_guard.dart";
 
 class StandaloneShell extends StatelessWidget {
   const StandaloneShell({
@@ -34,30 +35,32 @@ class StandaloneShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = AdaptiveLayout.isPhone(context);
     final items = sheetItems;
-    return SideSheetDrawer(
-      title: title,
-      sheet: AccountSheet(
-        identityFooter: sheetFooter,
-        children: [
-          if (phone && items != null) ...[
-            items,
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8), child: Divider()),
+    return SystemBackGuard(
+      child: SideSheetDrawer(
+        title: title,
+        sheet: AccountSheet(
+          identityFooter: sheetFooter,
+          children: [
+            if (phone && items != null) ...[
+              items,
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8), child: Divider()),
+            ],
+            const AccountSettingsTile(),
           ],
-          const AccountSettingsTile(),
-        ],
-      ),
-      canEdgeSwipe: () => phone && readPolderUiConfig(context).isTopLevel(location.toString()),
-      child: NavigationShell(
-        showNavigation: !phone,
-        items: const [],
-        selectedIndex: -1,
-        onSelected: (_) {},
-        sidebarWidth: sidebarWidth,
-        sidebar: sidebar,
-        rail: rail,
-        railFooter: railFooter,
-        canExpand: sidebar != null,
-        child: child,
+        ),
+        canEdgeSwipe: () => phone && readPolderUiConfig(context).isTopLevel(location.toString()),
+        child: NavigationShell(
+          showNavigation: !phone,
+          items: const [],
+          selectedIndex: -1,
+          onSelected: (_) {},
+          sidebarWidth: sidebarWidth,
+          sidebar: sidebar,
+          rail: rail,
+          railFooter: railFooter,
+          canExpand: sidebar != null,
+          child: child,
+        ),
       ),
     );
   }

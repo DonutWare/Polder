@@ -27,6 +27,17 @@ class _FileListViewState extends State<FileListView> {
 
   late final _scroll = ScrollController(initialScrollOffset: _estimatedOffset());
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpNearSelected());
+  }
+
+  void _jumpNearSelected() {
+    if (!_scroll.hasClients || !widget.items.any((item) => item.name == widget.select)) return;
+    _scroll.jumpTo(_estimatedOffset().clamp(0, _scroll.position.maxScrollExtent));
+  }
+
   double _estimatedOffset() {
     final index = widget.items.indexWhere((item) => item.name == widget.select);
     return index < 3 ? 0 : _estimatedTileHeight * (index - 2);
@@ -35,9 +46,7 @@ class _FileListViewState extends State<FileListView> {
   @override
   void didUpdateWidget(FileListView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.select != null && widget.select != oldWidget.select && _scroll.hasClients) {
-      _scroll.jumpTo(_estimatedOffset().clamp(0, _scroll.position.maxScrollExtent));
-    }
+    if (widget.select != oldWidget.select) _jumpNearSelected();
   }
 
   @override
@@ -51,6 +60,7 @@ class _FileListViewState extends State<FileListView> {
     parentPath: widget.parentPath,
     slots: [for (final item in widget.items) item.entry?.name],
     child: ListView.builder(
+      key: PageStorageKey("files-list:${widget.parentPath}"),
       controller: _scroll,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: widget.padding,
