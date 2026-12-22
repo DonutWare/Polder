@@ -7,6 +7,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:iconsax_plus/iconsax_plus.dart";
 
 import "package:polder_core/models/document_editor.dart";
+import "package:polder_core/providers/connection/server_route_provider.dart";
 import "package:polder_core/models/file_entry.dart";
 import "package:polder_core/models/file_space.dart";
 import "package:polder_core/models/file_version.dart";
@@ -56,10 +57,14 @@ class _DocumentEditorScreenState extends ConsumerState<DocumentEditorScreen> {
 
   FileSpace? get _space => widget.target.space;
 
-  Uri get _server => Uri.parse(switch (_space) {
-    LinkSpace(:final serverUrl) => serverUrl,
-    null => ref.read(currentAccountProvider)!.serverUrl,
-  });
+  Uri get _server => ref
+      .read(serverRoutesProvider)
+      .resolve(
+        Uri.parse(switch (_space) {
+          LinkSpace(:final serverUrl) => serverUrl,
+          null => ref.read(currentAccountProvider)!.serverUrl,
+        }),
+      );
 
   @override
   void initState() {

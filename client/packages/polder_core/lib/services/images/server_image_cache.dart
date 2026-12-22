@@ -7,6 +7,7 @@ import "package:collection/collection.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/painting.dart";
 import "package:flutter_cache_manager/flutter_cache_manager.dart";
+import "package:polder_core/services/connection/server_routes.dart";
 
 abstract final class ServerImageCache {
   static const keptFor = Duration(days: 7);
@@ -113,7 +114,7 @@ final class ServerImageSource {
 class _VersionedImageFileService extends HttpFileService {
   @override
   Future<FileServiceResponse> get(String url, {Map<String, String>? headers}) async =>
-      _KeptResponse(await super.get(url, headers: headers));
+      _KeptResponse(await super.get(ServerRoutes.shared.resolve(Uri.parse(url)).toString(), headers: headers));
 }
 
 class _KeptResponse implements FileServiceResponse {

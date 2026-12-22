@@ -7873,6 +7873,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'General'**
   String get calendarGeneral;
+
+  /// No description provided for @homeNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Home network'**
+  String get homeNetwork;
+
+  /// No description provided for @homeNetworkConnectedLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected directly at {address}'**
+  String homeNetworkConnectedLocal(String address);
+
+  /// No description provided for @homeNetworkConnectedPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected through {address}'**
+  String homeNetworkConnectedPublic(String address);
+
+  /// No description provided for @homeNetworkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app switches to this address whenever the server answers there, so it keeps working while the internet is down. Your other Polder apps on this device use it too.'**
+  String get homeNetworkHint;
+
+  /// No description provided for @homeNetworkAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address on the home network'**
+  String get homeNetworkAddress;
+
+  /// No description provided for @homeNetworkFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected directly to the server'**
+  String get homeNetworkFound;
+
+  /// No description provided for @homeNetworkNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The server doesn\'t answer at that address right now. The app tries again whenever the network changes.'**
+  String get homeNetworkNotFound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

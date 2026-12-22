@@ -2730,5 +2730,26 @@
 	"calendarNameAndColor": "Name and color",
 	"calendarConnect": "Use in other apps",
 	"calendarSettingsHint": "First day of the week and your calendars",
-	"calendarGeneral": "General"
+	"calendarGeneral": "General",
+	"homeNetwork": "Home network",
+	"homeNetworkConnectedLocal": "Connected directly at {address}",
+	"@homeNetworkConnectedLocal": {
+		"placeholders": {
+			"address": {
+				"type": "String"
+			}
+		}
+	},
+	"homeNetworkConnectedPublic": "Connected through {address}",
+	"@homeNetworkConnectedPublic": {
+		"placeholders": {
+			"address": {
+				"type": "String"
+			}
+		}
+	},
+	"homeNetworkHint": "The app switches to this address whenever the server answers there, so it keeps working while the internet is down. Your other Polder apps on this device use it too.",
+	"homeNetworkAddress": "Address on the home network",
+	"homeNetworkFound": "Connected directly to the server",
+	"homeNetworkNotFound": "The server doesn't answer at that address right now. The app tries again whenever the network changes."
 }

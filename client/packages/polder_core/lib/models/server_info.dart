@@ -1,10 +1,7 @@
 class ServerInfo {
   final String version;
   final String buildNumber;
+  final String? instanceProof;
 
-  ServerInfo({required this.version, required this.buildNumber});
-
-  factory ServerInfo.fromJson(Map<String, dynamic> json) {
-    return ServerInfo(version: json["version"] as String, buildNumber: json["buildNumber"] as String);
-  }
+  ServerInfo({required this.version, required this.buildNumber, this.instanceProof});
 }

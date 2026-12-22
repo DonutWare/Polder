@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "package:polder_core/providers/account_provider.dart";
 import "package:polder_core/providers/activity/activity_scope_provider.dart";
+import "package:polder_core/providers/connection/server_route_provider.dart";
 import "package:polder_core/providers/polder_api_provider.dart";
 import "package:polder_core/providers/service_providers.dart";
 import "package:polder_core/services/api/api_exceptions.dart";
@@ -12,7 +13,9 @@ import "package:polder_core/services/realtime/events_client.dart";
 final eventsClientProvider = Provider<EventsClient?>((ref) {
   final connect = ref.watch(webSocketConnectorProvider);
   final accountId = ref.watch(currentAccountProvider.select((account) => account?.id));
-  final serverUrl = ref.watch(currentAccountProvider.select((account) => account?.serverUrl));
+  final publicUrl = ref.watch(currentAccountProvider.select((account) => account?.serverUrl));
+  ref.watch(serverRouteProvider);
+  final serverUrl = publicUrl == null ? null : ref.read(serverRoutesProvider).activeUrl(publicUrl);
   final sessionEnded = ref.watch(currentAccountProvider.select((account) => account?.sessionEnded ?? false));
   if (connect == null || accountId == null || serverUrl == null || sessionEnded) return null;
 

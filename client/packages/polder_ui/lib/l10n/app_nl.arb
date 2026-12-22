@@ -1310,5 +1310,12 @@
 	"calendarNameAndColor": "Naam en kleur",
 	"calendarConnect": "Gebruiken in andere apps",
 	"calendarSettingsHint": "Eerste dag van de week en je agenda's",
-	"calendarGeneral": "Algemeen"
+	"calendarGeneral": "Algemeen",
+	"homeNetwork": "Thuisnetwerk",
+	"homeNetworkConnectedLocal": "Direct verbonden via {address}",
+	"homeNetworkConnectedPublic": "Verbonden via {address}",
+	"homeNetworkHint": "De app schakelt over naar dit adres zodra de server daar antwoordt, zodat hij blijft werken als het internet uitvalt. Je andere Polder-apps op dit apparaat gebruiken het ook.",
+	"homeNetworkAddress": "Adres op het thuisnetwerk",
+	"homeNetworkFound": "Direct verbonden met de server",
+	"homeNetworkNotFound": "De server antwoordt nu niet op dat adres. De app probeert het opnieuw zodra het netwerk verandert."
 }

@@ -12,6 +12,8 @@ _Account _$AccountFromJson(Map<String, dynamic> json) => _Account(
   refreshToken: json['refreshToken'] as String,
   user: User.fromJson(json['user'] as Map<String, dynamic>),
   sessionEnded: json['sessionEnded'] as bool? ?? false,
+  localUrl: json['localUrl'] as String?,
+  serverId: json['serverId'] as String?,
 );
 
 Map<String, dynamic> _$AccountToJson(_Account instance) => <String, dynamic>{
@@ -20,4 +22,6 @@ Map<String, dynamic> _$AccountToJson(_Account instance) => <String, dynamic>{
   'refreshToken': instance.refreshToken,
   'user': instance.user.toJson(),
   'sessionEnded': instance.sessionEnded,
+  'localUrl': ?instance.localUrl,
+  'serverId': ?instance.serverId,
 };

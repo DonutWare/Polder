@@ -7,7 +7,9 @@ import "package:polder_core/services/api/generated/polder.swagger.dart";
 import "package:polder_core/services/api/http_client.dart";
 import "package:polder_core/services/api/polder_converter.dart";
 import "package:polder_core/services/api/pending_uploads.dart";
+import "package:polder_core/services/api/routed_client.dart";
 import "package:polder_core/services/api/stall_guard_client.dart";
+import "package:polder_core/services/connection/server_routes.dart";
 
 abstract final class ApiClientFactory {
   static Polder create(
@@ -16,9 +18,13 @@ abstract final class ApiClientFactory {
     String? deviceName,
     http.Client? httpClient,
     ReachabilityListener? onReachability,
+    ServerRoutes? routes,
   }) {
     final uploads = PendingUploads();
-    final client = UploadingClient(StallGuardClient(httpClient ?? createHttpClient()), uploads);
+    final client = UploadingClient(
+      StallGuardClient(RoutedClient(httpClient ?? createHttpClient(), routes ?? ServerRoutes.shared)),
+      uploads,
+    );
     final errors = ApiErrorInterceptor(onReachability: onReachability);
     final auth = session == null
         ? null

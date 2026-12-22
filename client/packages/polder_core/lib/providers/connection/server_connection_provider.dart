@@ -5,6 +5,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "package:polder_core/models/server_connection.dart";
 import "package:polder_core/providers/account_provider.dart";
+import "package:polder_core/providers/connection/server_route_provider.dart";
 import "package:polder_core/providers/polder_api_provider.dart";
 import "package:polder_core/providers/realtime/events_provider.dart";
 import "package:polder_core/providers/service_providers.dart";
@@ -70,12 +71,16 @@ class ServerConnectionNotifier extends Notifier<ServerConnection> {
   Future<void> _probe() async {
     _stopTimer();
     if (!_hasNetwork) return;
+    final route = ref.read(serverRouteProvider.notifier);
+    await route.check();
+    if (!ref.mounted) return;
     try {
       final health = await ref.read(polderApiProvider).health();
       if (!ref.mounted) return;
       _failedProbes = 0;
       state = ServerConnection(reachability: ServerReachability.online, storage: health.storage);
       _schedule(onlineCheckInterval);
+      unawaited(route.learnServerId());
     } on Object {
       if (!ref.mounted) return;
       _failedProbes++;

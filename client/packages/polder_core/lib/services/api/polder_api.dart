@@ -578,7 +578,10 @@ class PolderApi {
 
   Future<ServerSettings> serverSettings() async => (await _service.getServerSettings()).body!.toModel();
 
-  Future<ServerInfo> serverInfo() async => (await _service.getServerInfo()).body!.toModel();
+  Future<ServerInfo> serverInfo({String? challenge}) async =>
+      (await _service.getServerInfo(challenge: challenge)).body!.toModel();
+
+  Future<String> serverInstanceId() async => (await _service.getServerInstance()).body!.instanceId;
 
   Future<ServerSettings> updateServerSettings({
     bool? trashEnabled,

@@ -10,6 +10,8 @@ import "package:http/http.dart" as http;
 import "package:polder_core/models/account.dart";
 import "package:polder_core/models/server_connection.dart";
 import "package:polder_core/providers/connection/server_connection_provider.dart";
+import "package:polder_core/providers/connection/server_route_provider.dart";
+import "package:polder_core/services/connection/server_routes.dart";
 import "package:polder_core/providers/offline/offline_storage_provider.dart";
 import "package:polder_core/services/api/polder_api.dart";
 import "package:polder_core/services/offline/content_downloader.dart";
@@ -119,6 +121,7 @@ class ProviderHarness {
   final InMemoryCredentialsStore credentials;
   final PreferencesStore preferences;
   final conditions = FixedDeviceConditions();
+  final routes = ServerRoutes();
   final syncPlatform = FakeSyncPlatform();
   final filePicker = FakeFilePickerService();
   final documentScanner = FakeDocumentScannerService();
@@ -129,6 +132,7 @@ class ProviderHarness {
     ...polderPackageOverrides,
     credentialsStoreProvider.overrideWithValue(credentials),
     httpClientProvider.overrideWithValue(httpClient),
+    serverRoutesProvider.overrideWithValue(routes),
     preferencesStoreProvider.overrideWithValue(preferences),
     deviceNameProvider.overrideWithValue("Test"),
     deviceConditionsProvider.overrideWithValue(conditions),

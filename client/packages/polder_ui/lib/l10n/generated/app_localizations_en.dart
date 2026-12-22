@@ -4583,4 +4583,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarGeneral => 'General';
+
+  @override
+  String get homeNetwork => 'Home network';
+
+  @override
+  String homeNetworkConnectedLocal(String address) {
+    return 'Connected directly at $address';
+  }
+
+  @override
+  String homeNetworkConnectedPublic(String address) {
+    return 'Connected through $address';
+  }
+
+  @override
+  String get homeNetworkHint =>
+      'The app switches to this address whenever the server answers there, so it keeps working while the internet is down. Your other Polder apps on this device use it too.';
+
+  @override
+  String get homeNetworkAddress => 'Address on the home network';
+
+  @override
+  String get homeNetworkFound => 'Connected directly to the server';
+
+  @override
+  String get homeNetworkNotFound =>
+      'The server doesn\'t answer at that address right now. The app tries again whenever the network changes.';
 }

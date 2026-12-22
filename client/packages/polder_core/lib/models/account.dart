@@ -16,6 +16,8 @@ abstract class Account with _$Account {
     required String refreshToken,
     required User user,
     @Default(false) bool sessionEnded,
+    String? localUrl,
+    String? serverId,
   }) = _Account;
 
   factory Account.fromTokens({required String serverUrl, required TokenPair tokens}) => Account(

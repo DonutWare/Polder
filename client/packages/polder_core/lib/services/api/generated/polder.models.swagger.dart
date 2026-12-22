@@ -10803,7 +10803,7 @@ extension $ServerExtension on Server {
 
 @JsonSerializable(explicitToJson: true)
 class ServerInfo {
-  const ServerInfo({required this.buildNumber, required this.version});
+  const ServerInfo({required this.buildNumber, this.instanceProof, required this.version});
 
   factory ServerInfo.fromJson(Map<String, dynamic> json) => _$ServerInfoFromJson(json);
 
@@ -10812,6 +10812,8 @@ class ServerInfo {
 
   @JsonKey(name: 'buildNumber', includeIfNull: false)
   final String buildNumber;
+  @JsonKey(name: 'instanceProof', includeIfNull: false)
+  final String? instanceProof;
   @JsonKey(name: 'version', includeIfNull: false)
   final String version;
   static const fromJsonFactory = _$ServerInfoFromJson;
@@ -10822,26 +10824,73 @@ class ServerInfo {
         (other is ServerInfo &&
             (identical(other.buildNumber, buildNumber) ||
                 const DeepCollectionEquality().equals(other.buildNumber, buildNumber)) &&
+            (identical(other.instanceProof, instanceProof) ||
+                const DeepCollectionEquality().equals(other.instanceProof, instanceProof)) &&
             (identical(other.version, version) || const DeepCollectionEquality().equals(other.version, version)));
   }
 
   @override
   int get hashCode =>
       const DeepCollectionEquality().hash(buildNumber) ^
+      const DeepCollectionEquality().hash(instanceProof) ^
       const DeepCollectionEquality().hash(version) ^
       runtimeType.hashCode;
 }
 
 extension $ServerInfoExtension on ServerInfo {
-  ServerInfo copyWith({String? buildNumber, String? version}) {
-    return ServerInfo(buildNumber: buildNumber ?? this.buildNumber, version: version ?? this.version);
+  ServerInfo copyWith({String? buildNumber, String? instanceProof, String? version}) {
+    return ServerInfo(
+      buildNumber: buildNumber ?? this.buildNumber,
+      instanceProof: instanceProof ?? this.instanceProof,
+      version: version ?? this.version,
+    );
   }
 
-  ServerInfo copyWithWrapped({Wrapped<String>? buildNumber, Wrapped<String>? version}) {
+  ServerInfo copyWithWrapped({
+    Wrapped<String>? buildNumber,
+    Wrapped<String?>? instanceProof,
+    Wrapped<String>? version,
+  }) {
     return ServerInfo(
       buildNumber: (buildNumber != null ? buildNumber.value : this.buildNumber),
+      instanceProof: (instanceProof != null ? instanceProof.value : this.instanceProof),
       version: (version != null ? version.value : this.version),
     );
+  }
+}
+
+@JsonSerializable(explicitToJson: true)
+class ServerInstance {
+  const ServerInstance({required this.instanceId});
+
+  factory ServerInstance.fromJson(Map<String, dynamic> json) => _$ServerInstanceFromJson(json);
+
+  static const toJsonFactory = _$ServerInstanceToJson;
+  Map<String, dynamic> toJson() => _$ServerInstanceToJson(this);
+
+  @JsonKey(name: 'instanceId', includeIfNull: false)
+  final String instanceId;
+  static const fromJsonFactory = _$ServerInstanceFromJson;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is ServerInstance &&
+            (identical(other.instanceId, instanceId) ||
+                const DeepCollectionEquality().equals(other.instanceId, instanceId)));
+  }
+
+  @override
+  int get hashCode => const DeepCollectionEquality().hash(instanceId) ^ runtimeType.hashCode;
+}
+
+extension $ServerInstanceExtension on ServerInstance {
+  ServerInstance copyWith({String? instanceId}) {
+    return ServerInstance(instanceId: instanceId ?? this.instanceId);
+  }
+
+  ServerInstance copyWithWrapped({Wrapped<String>? instanceId}) {
+    return ServerInstance(instanceId: (instanceId != null ? instanceId.value : this.instanceId));
   }
 }
 

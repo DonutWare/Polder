@@ -4983,15 +4983,18 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
   });
 
   ///Version, commit and build of the server binary
-  Future<chopper.Response<ServerInfo>> getServerInfo() {
+  ///@param challenge Random text from an app checking whether its server answers at a local address
+  Future<chopper.Response<ServerInfo>> getServerInfo({String? challenge}) {
     generatedMapping.putIfAbsent(ServerInfo, () => ServerInfo.fromJsonFactory);
 
-    return _getServerInfo();
+    return _getServerInfo(challenge: challenge);
   }
 
   ///Version, commit and build of the server binary
+  ///@param challenge Random text from an app checking whether its server answers at a local address
   @GET(path: '/api/v1/server/info')
   Future<chopper.Response<ServerInfo>> _getServerInfo({
+    @Query('challenge') String? challenge,
     @chopper.Tag()
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
       description: '',
@@ -5000,6 +5003,29 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
       consumes: [],
       produces: [],
       security: [],
+      tags: ["server"],
+      deprecated: false,
+    ),
+  });
+
+  ///Which server this is, so an app can check it at a local address
+  Future<chopper.Response<ServerInstance>> getServerInstance() {
+    generatedMapping.putIfAbsent(ServerInstance, () => ServerInstance.fromJsonFactory);
+
+    return _getServerInstance();
+  }
+
+  ///Which server this is, so an app can check it at a local address
+  @GET(path: '/api/v1/server/instance')
+  Future<chopper.Response<ServerInstance>> _getServerInstance({
+    @chopper.Tag()
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary: 'Which server this is, so an app can check it at a local address',
+      operationId: 'getServerInstance',
+      consumes: [],
+      produces: [],
+      security: ["bearer"],
       tags: ["server"],
       deprecated: false,
     ),

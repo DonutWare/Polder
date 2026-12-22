@@ -2246,12 +2246,23 @@ Map<String, dynamic> _$ServerToJson(Server instance) => <String, dynamic>{
   'verifySenderAddress': instance.verifySenderAddress,
 };
 
-ServerInfo _$ServerInfoFromJson(Map<String, dynamic> json) =>
-    ServerInfo(buildNumber: json['buildNumber'] as String, version: json['version'] as String);
+ServerInfo _$ServerInfoFromJson(Map<String, dynamic> json) => ServerInfo(
+  buildNumber: json['buildNumber'] as String,
+  instanceProof: json['instanceProof'] as String?,
+  version: json['version'] as String,
+);
 
 Map<String, dynamic> _$ServerInfoToJson(ServerInfo instance) => <String, dynamic>{
   'buildNumber': instance.buildNumber,
+  'instanceProof': ?instance.instanceProof,
   'version': instance.version,
+};
+
+ServerInstance _$ServerInstanceFromJson(Map<String, dynamic> json) =>
+    ServerInstance(instanceId: json['instanceId'] as String);
+
+Map<String, dynamic> _$ServerInstanceToJson(ServerInstance instance) => <String, dynamic>{
+  'instanceId': instance.instanceId,
 };
 
 ServerLogEntry _$ServerLogEntryFromJson(Map<String, dynamic> json) => ServerLogEntry(

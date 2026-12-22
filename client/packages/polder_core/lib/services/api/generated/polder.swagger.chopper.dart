@@ -4896,6 +4896,7 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
 
   @override
   Future<Response<ServerInfo>> _getServerInfo({
+    String? challenge,
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
       description: '',
       summary: 'Version, commit and build of the server binary',
@@ -4908,13 +4909,41 @@ Operators are `=` or `:` (is), `!=` or a leading `-` (is not), and `>`, `>=`, `<
     ),
   }) {
     final Uri $url = Uri.parse('/api/v1/server/info');
+    final Map<String, dynamic> $params = <String, dynamic>{
+      'challenge': challenge,
+    };
+    final Request $request = Request(
+      'GET',
+      $url,
+      client.baseUrl,
+      parameters: $params,
+      tag: swaggerMetaData,
+    );
+    return client.send<ServerInfo, ServerInfo>($request);
+  }
+
+  @override
+  Future<Response<ServerInstance>> _getServerInstance({
+    SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
+      description: '',
+      summary:
+          'Which server this is, so an app can check it at a local address',
+      operationId: 'getServerInstance',
+      consumes: [],
+      produces: [],
+      security: ["bearer"],
+      tags: ["server"],
+      deprecated: false,
+    ),
+  }) {
+    final Uri $url = Uri.parse('/api/v1/server/instance');
     final Request $request = Request(
       'GET',
       $url,
       client.baseUrl,
       tag: swaggerMetaData,
     );
-    return client.send<ServerInfo, ServerInfo>($request);
+    return client.send<ServerInstance, ServerInstance>($request);
   }
 
   @override

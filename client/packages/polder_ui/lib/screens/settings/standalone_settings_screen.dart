@@ -12,6 +12,7 @@ import "package:polder_ui/widgets/layout/adaptive.dart";
 import "package:polder_ui/widgets/layout/app_page.dart";
 import "package:polder_ui/widgets/navigation/navigation_shell.dart";
 import "package:polder_ui/widgets/shared/appearance_settings.dart";
+import "package:polder_ui/widgets/shared/home_network_group.dart";
 import "package:polder_ui/widgets/shared/nav_group.dart";
 import "package:polder_ui/widgets/shared/user_avatar.dart";
 
@@ -48,6 +49,7 @@ class StandaloneSettingsScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  const HomeNetworkGroup(),
                   ...groups,
                   NavGroup(
                     title: localized.appearance,

@@ -5,6 +5,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:polder_core/models/file_entry.dart";
 import "package:polder_core/models/file_space.dart";
 import "package:polder_core/providers/account_provider.dart";
+import "package:polder_core/providers/connection/server_route_provider.dart";
 import "package:polder_core/providers/polder_api_provider.dart";
 import "package:polder_core/providers/sharing/file_space_providers.dart";
 import "package:polder_core/services/api/polder_api.dart";
@@ -18,7 +19,7 @@ Future<MediaSource> resolveMediaSource(WidgetRef ref, FileEntry entry, {FileSpac
   final account = ref.read(currentAccountProvider);
   if (account == null) throw StateError("No account is signed in");
   return (
-    url: DownloadPurpose.view.contentUrl(account.serverUrl, entry.path),
+    url: ref.read(serverRoutesProvider).resolve(DownloadPurpose.view.contentUrl(account.serverUrl, entry.path)),
     headers: {"Authorization": "Bearer ${account.accessToken}"},
   );
 }

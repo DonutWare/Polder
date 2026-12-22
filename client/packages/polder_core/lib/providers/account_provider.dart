@@ -59,9 +59,12 @@ class AccountNotifier extends AsyncNotifier<Account?> {
 
   Future<void> signIn(Account account) async {
     // Let the stored account load first, or it would overwrite this one when it arrives.
-    await future;
-    state = AsyncData(account);
-    await _store.save(account);
+    final previous = await future;
+    final signedIn = previous?.id == account.id
+        ? account.copyWith(localUrl: previous!.localUrl, serverId: previous.serverId)
+        : account;
+    state = AsyncData(signedIn);
+    await _store.save(signedIn);
   }
 
   Future<void> storeTokens(String accountId, TokenPair tokens) =>
@@ -80,6 +83,14 @@ class AccountNotifier extends AsyncNotifier<Account?> {
     state = AsyncData(updated);
     await _store.save(updated);
   }
+
+  Future<void> setLocalUrl(String accountId, String? localUrl) => _updateStored(
+    (account) => account.id == accountId && account.localUrl != localUrl ? account.copyWith(localUrl: localUrl) : null,
+  );
+
+  Future<void> storeServerId(String accountId, String serverId) => _updateStored(
+    (account) => account.id == accountId && account.serverId != serverId ? account.copyWith(serverId: serverId) : null,
+  );
 
   Future<void> endSession(String accountId) =>
       _updateStored((account) => account.id == accountId && !account.sessionEnded ? account.endSession() : null);

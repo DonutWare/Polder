@@ -4,13 +4,20 @@ import "package:polder_core/models/account.dart";
 import "package:polder_core/models/token_pair.dart";
 import "package:polder_core/providers/account_provider.dart";
 import "package:polder_core/providers/connection/server_connection_provider.dart";
+import "package:polder_core/providers/connection/server_route_provider.dart";
 import "package:polder_core/providers/service_providers.dart";
 import "package:polder_core/services/api/api_client_factory.dart";
 import "package:polder_core/services/api/auth_session.dart";
 import "package:polder_core/services/api/polder_api.dart";
 
 final serverPolderApiProvider = Provider.family<PolderApi, String>(
-  (ref, serverUrl) => PolderApi(ApiClientFactory.create(serverUrl, httpClient: ref.watch(httpClientProvider))),
+  (ref, serverUrl) => PolderApi(
+    ApiClientFactory.create(
+      serverUrl,
+      httpClient: ref.watch(httpClientProvider),
+      routes: ref.watch(serverRoutesProvider),
+    ),
+  ),
 );
 
 final polderApiProvider = Provider<PolderApi>((ref) {
@@ -24,6 +31,7 @@ final polderApiProvider = Provider<PolderApi>((ref) {
       session: session,
       deviceName: ref.watch(deviceNameProvider),
       httpClient: ref.watch(httpClientProvider),
+      routes: ref.watch(serverRoutesProvider),
       onReachability: ({required reachable}) {
         if (ref.mounted) ref.read(serverConnectionProvider.notifier).report(reachable: reachable);
       },

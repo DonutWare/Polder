@@ -4814,6 +4814,10 @@
           "buildNumber": {
             "type": "string"
           },
+          "instanceProof": {
+            "description": "Answer to the challenge: proves to a signed-in app that this is its server, at the address it asked; only given on the local network",
+            "type": "string"
+          },
           "version": {
             "type": "string"
           }
@@ -4821,6 +4825,19 @@
         "required": [
           "version",
           "buildNumber"
+        ],
+        "type": "object"
+      },
+      "ServerInstance": {
+        "additionalProperties": false,
+        "properties": {
+          "instanceId": {
+            "description": "Stays the same for this server at every address; the key for the proof GET /server/info gives on the local network",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instanceId"
         ],
         "type": "object"
       },
@@ -17554,6 +17571,19 @@
     "/api/v1/server/info": {
       "get": {
         "operationId": "getServerInfo",
+        "parameters": [
+          {
+            "description": "Random text from an app checking whether its server answers at a local address",
+            "explode": false,
+            "in": "query",
+            "name": "challenge",
+            "schema": {
+              "description": "Random text from an app checking whether its server answers at a local address",
+              "maxLength": 128,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -17577,6 +17607,52 @@
           }
         },
         "summary": "Version, commit and build of the server binary",
+        "tags": [
+          "server"
+        ]
+      }
+    },
+    "/api/v1/server/instance": {
+      "get": {
+        "operationId": "getServerInstance",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerInstance"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which server this is, so an app can check it at a local address",
         "tags": [
           "server"
         ]

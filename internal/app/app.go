@@ -2,8 +2,10 @@ package app
 
 import (
 	"context"
+	"crypto/sha256"
 	"crypto/x509"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -302,6 +304,7 @@ func wire(cfg config.Config, db *sql.DB) (*App, error) {
 		Calendar:               calendarService,
 		CalDAV:                 caldav.NewHandler(calendarService),
 		PublicURL:              cfg.PublicBaseURL(),
+		InstanceID:             instanceID(databaseID),
 		LinkPreviews:           linkPreviews,
 		Places:                 placeService,
 		Recipes:                recipes.NewService(linkPreviews, fileService),
@@ -501,4 +504,9 @@ func (a *App) PurgeExpiredTrash(ctx context.Context, now time.Time) error {
 		}
 	}
 	return errors.Join(failures...)
+}
+
+func instanceID(databaseID string) string {
+	sum := sha256.Sum256([]byte("polder-instance:" + databaseID))
+	return hex.EncodeToString(sum[:16])
 }

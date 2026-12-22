@@ -4612,4 +4612,31 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get calendarGeneral => 'Algemeen';
+
+  @override
+  String get homeNetwork => 'Thuisnetwerk';
+
+  @override
+  String homeNetworkConnectedLocal(String address) {
+    return 'Direct verbonden via $address';
+  }
+
+  @override
+  String homeNetworkConnectedPublic(String address) {
+    return 'Verbonden via $address';
+  }
+
+  @override
+  String get homeNetworkHint =>
+      'De app schakelt over naar dit adres zodra de server daar antwoordt, zodat hij blijft werken als het internet uitvalt. Je andere Polder-apps op dit apparaat gebruiken het ook.';
+
+  @override
+  String get homeNetworkAddress => 'Adres op het thuisnetwerk';
+
+  @override
+  String get homeNetworkFound => 'Direct verbonden met de server';
+
+  @override
+  String get homeNetworkNotFound =>
+      'De server antwoordt nu niet op dat adres. De app probeert het opnieuw zodra het netwerk verandert.';
 }

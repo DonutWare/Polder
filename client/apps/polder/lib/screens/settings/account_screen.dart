@@ -20,6 +20,7 @@ import "package:polder_ui/util/localization_helper.dart";
 import "package:polder_ui/widgets/layout/adaptive.dart";
 import "package:polder_ui/widgets/layout/app_page.dart";
 import "package:polder_ui/widgets/shared/appearance_settings.dart";
+import "package:polder_ui/widgets/shared/home_network_group.dart";
 import "package:polder/widgets/shared/image_source_menu.dart";
 import "package:polder_ui/widgets/shared/loading_button.dart";
 import "package:polder_ui/widgets/shared/nav_group.dart";
@@ -57,6 +58,7 @@ class AccountScreen extends ConsumerWidget {
                   if (account.user.hasPassword) const TwoFactorGroup(),
                   const ConnectedAccountsGroup(),
                   const AppPasswordsGroup(),
+                  const HomeNetworkGroup(),
                   NavGroup(
                     title: localized.appearance,
                     children: const [Padding(padding: EdgeInsets.all(20), child: AppearanceSettings())],

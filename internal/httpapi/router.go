@@ -87,6 +87,7 @@ type API struct {
 
 	webdavAllowInsecure bool
 	publicURL           string
+	instanceID          string
 
 	linkLimiter  *failedAttemptLimiter
 	archiveSlots chan struct{}
@@ -117,6 +118,7 @@ type Dependencies struct {
 	Calendar               *calendar.Service
 	CalDAV                 *caldav.Handler
 	PublicURL              string
+	InstanceID             string
 	LinkPreviews           *linkpreview.Service
 	Places                 *places.Service
 	Recipes                *recipes.Service
@@ -181,6 +183,7 @@ func NewRouter(deps Dependencies) http.Handler {
 
 		webdavAllowInsecure: deps.WebDAVAllowInsecure,
 		publicURL:           deps.PublicURL,
+		instanceID:          deps.InstanceID,
 
 		linkLimiter:  newFailedAttemptLimiter(deps.LoginAttemptsPerMinute),
 		archiveSlots: make(chan struct{}, maxConcurrentArchives),
@@ -292,6 +295,7 @@ func (a *API) routes(api huma.API) {
 	user.UseMiddleware(a.requireUser(api))
 	user.UseSimpleModifier(requiresAuth(api, http.StatusUnauthorized))
 	register(user, http.MethodGet, "/auth/me", "getMe", "The logged-in user", a.me)
+	register(user, http.MethodGet, "/server/instance", "getServerInstance", "Which server this is, so an app can check it at a local address", a.getServerInstance)
 	register(user, http.MethodPost, "/auth/sessions", "startSession", "Start another session for the logged-in user, such as for a file provider on this device", a.startSession, created)
 	register(user, http.MethodPut, "/account/profile", "setProfile", "Change the logged-in user's name and contact details", a.setProfile)
 	register(user, http.MethodPut, "/account/password", "changePassword", "Change the logged-in user's password; their other sessions are logged out", a.changePassword)

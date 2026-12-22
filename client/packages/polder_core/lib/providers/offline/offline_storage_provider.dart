@@ -6,6 +6,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "package:polder_core/l10n/device_core_localizations.dart";
 import "package:polder_core/providers/account_provider.dart";
+import "package:polder_core/providers/connection/server_route_provider.dart";
 import "package:polder_core/providers/offline/offline_sync_provider.dart";
 import "package:polder_core/providers/polder_api_provider.dart";
 import "package:polder_core/providers/tags/tags_provider.dart";
@@ -128,7 +129,7 @@ class _DownloadRequests {
     final account = _ref.read(currentAccountProvider);
     if (account == null) throw StateError("No account is signed in");
     return (
-      url: DownloadPurpose.cache.contentUrl(account.serverUrl, path),
+      url: _ref.read(serverRoutesProvider).resolve(DownloadPurpose.cache.contentUrl(account.serverUrl, path)),
       headers: {"Authorization": "Bearer ${account.accessToken}"},
     );
   }

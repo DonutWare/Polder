@@ -251,7 +251,7 @@ extension TrashListingToModel on wire.TrashListing {
 }
 
 extension ServerInfoToModel on wire.ServerInfo {
-  ServerInfo toModel() => ServerInfo(version: version, buildNumber: buildNumber);
+  ServerInfo toModel() => ServerInfo(version: version, buildNumber: buildNumber, instanceProof: instanceProof);
 }
 
 extension ServerSettingsToModel on wire.ServerSettings {
