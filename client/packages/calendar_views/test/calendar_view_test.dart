@@ -166,7 +166,8 @@ void main() {
 
   testWidgets("schedule lists each day of a multi-day event", (tester) async {
     await pump(tester, CalendarViewMode.schedule);
-    expect(find.text("Trip"), findsNWidgets(2));
+    expect(find.text("Trip  Day 2/3"), findsOneWidget);
+    expect(find.text("Trip  Day 3/3"), findsOneWidget);
     expect(find.text("Standup"), findsOneWidget);
     expect(find.text("Wednesday"), findsOneWidget);
     expect(find.textContaining("9:00"), findsWidgets);

@@ -80,6 +80,8 @@ class OfflineTags {
     await _changes.close();
   }
 
+  Future<List<UserTag>?> cached() => _store.cachedTags();
+
   Future<List<UserTag>> list() async {
     if ((await _queue()).isNotEmpty) return _cachedOrThrow();
     try {

@@ -103,6 +103,7 @@ class ProviderHarness {
     this.systemAccent,
     this.webSocketConnector,
     this.monitorConnection = false,
+    this.extraOverrides = const [],
   }) : credentials = InMemoryCredentialsStore(account),
        preferences = preferences ?? InMemoryPreferencesStore() {
     container = ProviderContainer(retry: (_, _) => null, overrides: overrides);
@@ -117,6 +118,7 @@ class ProviderHarness {
 
   final WebSocketConnector? webSocketConnector;
   final bool monitorConnection;
+  final List<Override> extraOverrides;
 
   final InMemoryCredentialsStore credentials;
   final PreferencesStore preferences;
@@ -147,6 +149,7 @@ class ProviderHarness {
     offlineStorageOpenerProvider.overrideWithValue(inMemoryOfflineStorage),
     contentDownloaderFactoryProvider.overrideWithValue(streamingDownloader),
     clearServerImagesProvider.overrideWithValue(() async {}),
+    ...extraOverrides,
   ];
 
   void dispose() => container.dispose();

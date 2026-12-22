@@ -69,6 +69,7 @@ class FakePolderServer extends http.BaseClient {
   int chunkBytesReceived = 0;
   bool failNextPut = false;
   bool unreachable = false;
+  Future<void>? tagsHeldUntil;
   List<Map<String, Object>> tags = [];
   ({int status, String code})? failWrites;
   bool corruptWrites = false;
@@ -107,6 +108,7 @@ class FakePolderServer extends http.BaseClient {
     final route = uri.path.replaceFirst("/api/v1", "");
     if (unreachable) throw http.ClientException("Connection refused", uri);
     requests.add("${request.method} $route");
+    if (route == "/tags") await tagsHeldUntil;
     try {
       if (failWrites case (:final status, :final code) when request.method != "GET") {
         throw _HttpError(status, code);
@@ -516,7 +518,7 @@ class FakePolderServer extends http.BaseClient {
 
   FakeNode _require(String path) => nodes[path] ?? (throw const _HttpError(404, "not_found"));
 
-  static const _mediaMimes = {"jpg": "image/jpeg", "png": "image/png", "mp4": "video/mp4"};
+  static const _mimes = {"jpg": "image/jpeg", "png": "image/png", "mp4": "video/mp4", "md": "text/markdown"};
 
   Map<String, dynamic> _entry(String path) {
     final node = _require(path);
@@ -529,7 +531,7 @@ class FakePolderServer extends http.BaseClient {
       "mtime": node.mtime.toIso8601String(),
       "rev": node.rev,
       "hash": node.hash,
-      "mime": node.isDir ? "" : _mediaMimes[RemotePath.extension(path).toLowerCase()] ?? "",
+      "mime": node.isDir ? "" : _mimes[RemotePath.extension(path).toLowerCase()] ?? "",
       "meta": <String, dynamic>{},
       "previewState": "none",
     };

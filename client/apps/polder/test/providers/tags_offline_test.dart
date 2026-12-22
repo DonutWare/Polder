@@ -1,3 +1,4 @@
+import "dart:async";
 import "dart:convert";
 import "dart:typed_data";
 
@@ -56,6 +57,23 @@ void main() {
     harness.container.invalidate(tagsProvider);
 
     expect(await harness.container.read(tagsProvider.future), hasLength(2));
+  });
+
+  test("known tags are shown while the server is still answering, then updated", () async {
+    final answer = Completer<void>();
+    server
+      ..tagsHeldUntil = answer.future
+      ..tags = [
+        {"id": 1, "name": "home", "color": "#0090ff", "count": 2},
+      ];
+    harness.container.invalidate(tagsProvider);
+
+    final known = await harness.container.read(tagsProvider.future).timeout(const Duration(seconds: 5));
+    expect(known, hasLength(2));
+
+    answer.complete();
+    await tags().refresh();
+    expect(harness.container.read(tagsProvider).value!.single.color, const Color(0xFF0090FF));
   });
 
   test("tagging a note offline edits it on the device and queues the change", () async {

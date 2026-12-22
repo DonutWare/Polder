@@ -53,6 +53,7 @@ ImageProvider noteImage(
   NoteTargets targets,
   String destination, {
   OfflineFiles? offline,
+  int? maxDecodedSize,
 }) {
   if (_externalImage(destination) case final external?) return external;
   final link = targets.parse(destination);
@@ -87,9 +88,11 @@ ImageProvider noteImage(
 
   provider = NoteImageProvider(
     identity: "${targets.notePath}|$destination|${known?.previewId}|${known?.contentIdentity}",
+    maxDecodedSize: maxDecodedSize,
     load: () async {
       try {
         if (known != null) return await loadCurrent(known);
+        if (await offline?.readMirroredImage(id: link?.fileId, path: path) case final mirrored?) return mirrored;
         if (alias != null) {
           if (await ServerImageCache.remembered(alias) case final remembered?) {
             unawaited(refreshRemembered(remembered.cacheKey).onError((_, _) {}));

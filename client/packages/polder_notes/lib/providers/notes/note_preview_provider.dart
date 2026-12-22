@@ -18,18 +18,16 @@ NotePreviewKey notePreviewKey(FileEntry page) => (path: page.path, hash: page.ha
 final notePreviewProvider = FutureProvider.autoDispose.family<NotePreview, NotePreviewKey>((ref, key) async {
   ref.cacheFor(const Duration(minutes: 30));
   final files = await ref.watch(offlineFilesProvider.future);
-  final local = await files.read(key.path);
-  final row = await files.file(key.path);
-  final current = local != null && row != null && (row.unsynced || row.localHash == key.hash);
-  final bytes = current ? local : await _download(files, key.path, fallback: local);
+  final bytes = await files.readVersion(key.path, key.hash) ?? await _download(files, key.path);
   return NotePreview.of(utf8.decode(bytes, allowMalformed: true));
 });
 
-Future<Uint8List> _download(OfflineFiles files, String path, {Uint8List? fallback}) async {
+Future<Uint8List> _download(OfflineFiles files, String path) async {
   try {
     return await files.download(path, purpose: DownloadPurpose.view);
   } on NetworkException {
-    if (fallback != null) return fallback;
-    rethrow;
+    final fallback = await files.read(path);
+    if (fallback == null) rethrow;
+    return fallback;
   }
 }

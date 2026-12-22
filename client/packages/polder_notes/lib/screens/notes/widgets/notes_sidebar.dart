@@ -1,8 +1,6 @@
 import "dart:async";
-import "dart:math" as math;
 
 import "package:material_ui/material_ui.dart";
-import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -21,6 +19,7 @@ import "package:polder_ui/util/adaptive_layout/adaptive_layout.dart";
 import "package:polder_ui/util/localization_helper.dart";
 import "package:polder_core/util/remote_path.dart";
 import "package:polder_ui/widgets/shared/async_value_view.dart";
+import "package:polder_ui/widgets/shared/centered_progress.dart";
 
 String notesLevel(WidgetRef ref, String root) {
   if (ref.watch(notesViewModeProvider) != NotesViewMode.grid) return root;
@@ -53,94 +52,86 @@ class NotesSidebar extends ConsumerStatefulWidget {
 class _NotesSidebarState extends ConsumerState<NotesSidebar> {
   final _scroll = ScrollController();
   final _focus = FocusNode(debugLabel: "NotesSidebar");
+  var _treeShown = false;
 
   @override
   void dispose() {
     _scroll.dispose();
     _focus.dispose();
-    _scrolled.dispose();
     super.dispose();
   }
 
   bool get _grid => widget.allowGrid && ref.watch(notesViewModeProvider) == NotesViewMode.grid;
 
-  final _scrolled = ValueNotifier<double>(0);
-  double _headerHeight = 0;
-
-  void _measuredHeader(Size size) {
-    if (size.height != _headerHeight) setState(() => _headerHeight = size.height);
-  }
-
-  bool _trackScroll(ScrollNotification notification) {
-    if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
-      _scrolled.value = math.max(0, notification.metrics.pixels);
-    }
-    return false;
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      PageStorage(bucket: ref.watch(notesScrollPositionsProvider), child: _panel(context));
+
+  Widget _panel(BuildContext context) {
     final searching = ref.watch(notesSearchQueryProvider).trim().isNotEmpty;
-    final barInset = MediaQuery.paddingOf(context).top;
-    final content = switch ((searching, ref.watch(notesTagFilterProvider))) {
+    final view = ref.watch(notesTagFilterProvider);
+    _treeShown = !_grid && !searching && view is AllNotes && (_treeShown || _expandedFoldersLoaded());
+    final content = switch ((searching, view)) {
       (true, _) => _searchResults(),
       (false, AllNotes()) => _allNotes(),
       _ => _taggedNotes(),
     };
     if (!widget.showSearch) return content;
-    return Stack(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Positioned.fill(
-          child: NotificationListener<ScrollNotification>(
-            onNotification: _trackScroll,
-            child: MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(padding: MediaQuery.paddingOf(context).copyWith(top: barInset + _headerHeight)),
-              child: content,
-            ),
+        SafeArea(
+          left: false,
+          right: false,
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NotesSearchField(focusNode: widget.searchFocus),
+              const NotesViewChips(),
+            ],
           ),
         ),
-        Positioned(
-          top: barInset,
-          left: 0,
-          right: 0,
-          child: ValueListenableBuilder(
-            valueListenable: _scrolled,
-            builder: (context, scrolled, child) =>
-                Transform.translate(offset: Offset(0, -math.min(scrolled, barInset + _headerHeight)), child: child),
-            child: _MeasureSize(
-              onSize: _measuredHeader,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  NotesSearchField(focusNode: widget.searchFocus),
-                  const NotesViewChips(),
-                ],
-              ),
-            ),
-          ),
+        Expanded(
+          child: MediaQuery.removePadding(context: context, removeTop: true, child: content),
         ),
       ],
     );
   }
 
-  Widget _flatNotes(List<FileEntry> notes) {
+  Widget _flatNotes(List<FileEntry> notes, {String? view}) {
+    final layout = _grid ? "grid" : "list";
+    final scrollKey = view == null ? null : PageStorageKey("notes-$layout:${widget.root}:$view");
     final sorted = sortNoteEntries(notes, ref.watch(notesSortProvider));
     if (_grid) {
       return NotesGrid(
         folder: widget.root,
         nodes: [for (final note in sorted) NoteTreeNode(page: note)],
+        scrollKey: scrollKey,
         selectedPath: widget.selectedPath,
         onOpen: widget.onOpen,
       );
     }
-    return TaggedNotesList(root: widget.root, notes: sorted, selectedPath: widget.selectedPath, onOpen: widget.onOpen);
+    return TaggedNotesList(
+      scrollKey: scrollKey,
+      root: widget.root,
+      notes: sorted,
+      selectedPath: widget.selectedPath,
+      onOpen: widget.onOpen,
+    );
   }
 
   Widget _taggedNotes() => AsyncValueView<List<FileEntry>?>(
     value: ref.watch(notesInViewProvider),
     onRetry: () => ref.invalidate(notesIndexProvider),
-    data: (notes) => _flatNotes(notes ?? const []),
+    data: (notes) => _flatNotes(
+      notes ?? const [],
+      view: switch (ref.watch(notesTagFilterProvider)) {
+        TaggedNotes(:final tagIds) => "tags:${(tagIds.toList()..sort()).join(",")}",
+        UntaggedNotes() => "untagged",
+        AllNotes() => null,
+      },
+    ),
   );
 
   Widget _searchResults() => AsyncValueView<NotesSearchResults?>(
@@ -156,9 +147,31 @@ class _NotesSidebarState extends ConsumerState<NotesSidebar> {
 
   Widget _allNotes() {
     if (_grid) {
-      return NotesGrid(folder: notesLevel(ref, widget.root), selectedPath: widget.selectedPath, onOpen: widget.onOpen);
+      final level = notesLevel(ref, widget.root);
+      return NotesGrid(
+        key: ValueKey(level),
+        scrollKey: PageStorageKey("notes-grid:$level"),
+        folder: level,
+        selectedPath: widget.selectedPath,
+        onOpen: widget.onOpen,
+      );
     }
-    return _tree();
+    return _treeShown ? _tree() : const CenteredProgress();
+  }
+
+  bool _expandedFoldersLoaded() {
+    final expanded = ref.watch(expandedNotesProvider);
+    var loaded = true;
+    void visit(String folder) {
+      final contents = ref.watch(notesTreeProvider(folder));
+      if (!contents.hasValue && !contents.hasError) loaded = false;
+      for (final node in contents.value?.nodes ?? const <NoteTreeNode>[]) {
+        if (node.hasChildren && expanded.contains(node.childrenPath)) visit(node.childrenPath);
+      }
+    }
+
+    visit(widget.root);
+    return loaded;
   }
 
   Widget _tree({NotesTreeFilter? filter}) => Focus(
@@ -171,6 +184,7 @@ class _NotesSidebarState extends ConsumerState<NotesSidebar> {
         controller: _scroll,
         child: Builder(
           builder: (context) => CustomScrollView(
+            key: filter == null ? PageStorageKey("notes-tree:${widget.root}") : null,
             controller: _scroll,
             slivers: [
               SliverPadding(
@@ -200,34 +214,6 @@ class _NotesSidebarState extends ConsumerState<NotesSidebar> {
     if (ref.read(noteSelectionProvider).isEmpty) return KeyEventResult.ignored;
     ref.read(noteSelectionProvider.notifier).clear();
     return KeyEventResult.handled;
-  }
-}
-
-class _MeasureSize extends SingleChildRenderObjectWidget {
-  const _MeasureSize({required this.onSize, required super.child});
-
-  final ValueChanged<Size> onSize;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderMeasureSize(onSize);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderMeasureSize renderObject) => renderObject.onSize = onSize;
-}
-
-class _RenderMeasureSize extends RenderProxyBox {
-  _RenderMeasureSize(this.onSize);
-
-  ValueChanged<Size> onSize;
-  Size? _reported;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    if (size == _reported) return;
-    _reported = size;
-    final measured = size;
-    WidgetsBinding.instance.addPostFrameCallback((_) => onSize(measured));
   }
 }
 

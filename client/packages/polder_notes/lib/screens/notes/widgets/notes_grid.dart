@@ -24,10 +24,18 @@ import "package:polder_ui/widgets/shared/async_value_view.dart";
 import "package:polder_ui/widgets/tags/tag_chip.dart";
 
 class NotesGrid extends ConsumerStatefulWidget {
-  const NotesGrid({required this.folder, required this.selectedPath, required this.onOpen, this.nodes, super.key});
+  const NotesGrid({
+    required this.folder,
+    required this.selectedPath,
+    required this.onOpen,
+    this.nodes,
+    this.scrollKey,
+    super.key,
+  });
 
   final String folder;
   final List<NoteTreeNode>? nodes;
+  final PageStorageKey<String>? scrollKey;
   final String? selectedPath;
   final ValueChanged<FileEntry> onOpen;
 
@@ -87,6 +95,7 @@ class _NotesGridState extends ConsumerState<NotesGrid> {
     return NoteDragAutoScroll(
       controller: _scroll,
       child: SingleChildScrollView(
+        key: widget.scrollKey,
         controller: _scroll,
         padding: _padding + EdgeInsets.only(top: insets.top, bottom: insets.bottom),
         child: Row(
@@ -342,6 +351,7 @@ class _CardImage extends ConsumerWidget {
   const _CardImage({required this.notePath, required this.destination});
 
   static const _placeholderHeight = 120.0;
+  static const _maxDecodedSize = 1024;
 
   final String notePath;
   final String destination;
@@ -356,6 +366,7 @@ class _CardImage extends ConsumerWidget {
         targets,
         destination,
         offline: ref.watch(offlineFilesProvider).value,
+        maxDecodedSize: _maxDecodedSize,
       ),
       width: double.infinity,
       fit: BoxFit.cover,

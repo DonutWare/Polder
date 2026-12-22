@@ -60,8 +60,9 @@ class _NotesViewPickerState extends ConsumerState<NotesViewPicker> {
     final tags = ref.watch(tagsProvider).value ?? const [];
     final counts = ref.watch(notesTagCountsProvider).value;
     final selectedTags = view is TaggedNotes ? view.tagIds : const <int>{};
-    final hintStyle = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final hintStyle = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 240, maxWidth: 320),
       child: Column(
@@ -248,9 +249,11 @@ class TaggedNotesList extends ConsumerWidget {
     required this.notes,
     required this.selectedPath,
     required this.onOpen,
+    this.scrollKey,
     super.key,
   });
 
+  final PageStorageKey<String>? scrollKey;
   final String root;
   final List<FileEntry> notes;
   final String? selectedPath;
@@ -260,6 +263,7 @@ class TaggedNotesList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (notes.isEmpty) return const TaggedNotesEmpty();
     return ListView.builder(
+      key: scrollKey,
       padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top, 8, 96),
       itemCount: notes.length,
       itemBuilder: (context, index) => _TaggedNoteTile(

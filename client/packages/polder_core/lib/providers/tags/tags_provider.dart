@@ -13,6 +13,7 @@ import "package:polder_core/providers/offline/offline_storage_provider.dart";
 import "package:polder_core/services/notes/note_tags.dart";
 import "package:polder_core/services/offline/offline_files.dart";
 import "package:polder_core/services/offline/offline_tags.dart";
+import "package:polder_core/util/guarded_refresh.dart";
 import "package:polder_core/util/remote_path.dart";
 
 const tagPalette = [
@@ -38,7 +39,7 @@ final tagsByKeyProvider = Provider<Map<String, UserTag>>(
   (ref) => {for (final tag in ref.watch(tagsProvider).value ?? const <UserTag>[]) tag.key: tag},
 );
 
-class TagsNotifier extends AsyncNotifier<List<UserTag>> {
+class TagsNotifier extends AsyncNotifier<List<UserTag>> with GuardedRefresh {
   static const notesSettleDelay = Duration(seconds: 1);
 
   Future<OfflineTags> get _tags => ref.read(offlineTagsProvider.future);
@@ -58,12 +59,12 @@ class TagsNotifier extends AsyncNotifier<List<UserTag>> {
       unawaited(subscription.cancel());
     });
     ref.listen(filesChangedProvider, (_, _) => refreshSoon());
-    return tags.list();
+    return localFirst(local: tags.cached, remote: tags.list);
   }
 
   Future<void> refresh() async {
     final next = await AsyncValue.guard(() async => (await _tags).list());
-    if (ref.mounted && next.hasValue) state = next;
+    if (ref.mounted && next.hasValue) settle(next.requireValue);
   }
 
   Future<UserTag> create(String name, {Color? color}) async {

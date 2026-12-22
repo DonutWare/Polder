@@ -133,11 +133,21 @@ class OfflineFiles {
     return hash == null ? null : _content.read(hash);
   }
 
-  Future<Uint8List?> readMatching(FileEntry entry) async {
-    final row = await _store.file(entry.path);
+  Future<Uint8List?> readMatching(FileEntry entry) => readVersion(entry.path, entry.hash);
+
+  Future<Uint8List?> readVersion(String path, String expectedHash) async {
+    final row = await _store.file(path);
     final hash = row?.localHash;
     if (row == null || hash == null) return null;
-    if (!row.unsynced && hash != entry.hash) return null;
+    if (!row.unsynced && hash != expectedHash) return null;
+    return _content.read(hash);
+  }
+
+  Future<Uint8List?> readMirroredImage({int? id, String? path}) async {
+    final byId = id == null ? null : (await _store.filesWithIds([id])).firstOrNull;
+    final row = byId ?? (path == null ? null : await _store.file(path));
+    final hash = row?.localHash;
+    if (row == null || hash == null || !row.entry.isImage || !await availableOffline(row.path)) return null;
     return _content.read(hash);
   }
 

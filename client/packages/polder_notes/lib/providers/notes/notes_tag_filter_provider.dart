@@ -11,7 +11,6 @@ import "package:polder_core/providers/offline/offline_storage_provider.dart";
 import "package:polder_core/providers/polder_api_provider.dart";
 import "package:polder_core/providers/realtime/files_changed_provider.dart";
 import "package:polder_core/providers/tags/tags_provider.dart";
-import "package:polder_core/services/api/api_exceptions.dart";
 import "package:polder_core/services/offline/offline_files.dart";
 import "package:polder_core/util/ref_cache.dart";
 import "package:polder_core/util/remote_path.dart";
@@ -71,14 +70,10 @@ final notesIndexProvider = FutureProvider.autoDispose<List<FileEntry>>((ref) asy
   ref.listen(filesChangedProvider, (_, _) => ref.invalidateSelf());
   final root = await ref.watch(notesFolderProvider.future);
   if (root == null) return const [];
-  try {
-    return await _notesIn(ref, root);
-  } on NetworkException {
-    final files = await ref.read(offlineFilesProvider.future);
-    if (!await files.availableOffline(root)) rethrow;
-    _rebuildOnLocalChanges(ref, files);
-    return _localNotes(files, root);
-  }
+  final files = await ref.watch(offlineFilesProvider.future);
+  if (!await files.availableOffline(root)) return _notesIn(ref, root);
+  _rebuildOnLocalChanges(ref, files);
+  return _localNotes(files, root);
 });
 
 void _rebuildOnLocalChanges(Ref ref, OfflineFiles files) {

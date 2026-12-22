@@ -243,7 +243,7 @@ class _PageStackState extends State<PageStack> with _BackHandler {
                 onPopInvoked: (didPop, _) {
                   if (!didPop && leaves) HistoryBack.goBack(context);
                 },
-                child: i == pages.length - 1 ? _GestureGate(child: page.child) : page.child,
+                child: _GestureGate(child: page.child),
               ),
           ],
           onDidRemovePage: _onDidRemovePage,
