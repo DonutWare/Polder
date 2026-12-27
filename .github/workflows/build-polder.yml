@@ -9,10 +9,13 @@ on:
     paths-ignore:
       - client/apps/notes/**
       - client/apps/calendar/**
+      - client/apps/drive/**
       - client/flatpak/org.knaapen.polder.notes*
       - client/flatpak/org.knaapen.polder.calendar*
+      - client/flatpak/org.knaapen.polder.drive*
       - .github/workflows/build-notes.yml
       - .github/workflows/build-calendar.yml
+      - .github/workflows/build-drive.yml
   pull_request:
     paths:
       - client/pubspec.yaml

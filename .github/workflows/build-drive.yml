@@ -9,10 +9,15 @@ on:
     paths:
       - client/apps/drive/**
       - client/packages/**
+      - "!client/packages/polder_calendar/**"
       - client/pubspec.yaml
       - client/pubspec.lock
       - client/.fvmrc
       - client/flatpak/**
+      - "!client/flatpak/org.knaapen.polder.notes*"
+      - "!client/flatpak/org.knaapen.polder.calendar*"
+      - "!client/flatpak/org.knaapen.polder.yml"
+      - "!client/flatpak/org.knaapen.polder.metainfo.xml"
       - client/scripts/**
       - .github/workflows/build-app.yml
       - .github/workflows/build-drive.yml

@@ -261,12 +261,16 @@ jobs:
           name: ${{ inputs.app }}-windows-installer
           path: client/apps/${{ inputs.app }}/windows/Output/${{ inputs.asset_prefix }}-Windows-${{ needs.info.outputs.version }}-Setup.exe
 
-  build-ios:
+  # flutter_inappwebview_macos fails to compile with Xcode 26 (the macos-latest default); Xcode 27 builds it.
+  build-apple:
     needs: [info]
     runs-on: xcode-27
     defaults:
       run:
         working-directory: client/apps/${{ inputs.app }}
+    env:
+      PRODUCTS: build/macos/Build/Products/Release-prod
+      ASSET: ${{ inputs.asset_prefix }}-macOS-${{ needs.info.outputs.version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4.1.1
@@ -306,39 +310,6 @@ jobs:
         with:
           name: ${{ inputs.app }}-ios
           path: client/apps/${{ inputs.app }}/build/ios/archive/Runner.xcarchive/Products/Applications/*.ipa
-
-  # flutter_inappwebview_macos fails to compile with Xcode 26 (the macos-latest default); Xcode 27 builds it.
-  build-macos:
-    needs: [info]
-    runs-on: xcode-27
-    defaults:
-      run:
-        working-directory: client/apps/${{ inputs.app }}
-    env:
-      PRODUCTS: build/macos/Build/Products/Release-prod
-      ASSET: ${{ inputs.asset_prefix }}-macOS-${{ needs.info.outputs.version }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4.1.1
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2.24.0
-        with:
-          channel: "stable"
-          flutter-version: ${{ needs.info.outputs.flutter_version }}
-          cache: true
-          cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
-          cache-path: "${{ runner.tool_cache }}/flutter/:channel:-:version:-:arch:"
-
-      - name: Get dependencies
-        run: flutter pub get
-
-      # See build-ios: authenticate SwiftPM's GitHub clones.
-      - name: Authenticate GitHub clones for Swift Package Manager
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64)"
 
       - name: Build macOS app
         run: flutter build macos --build-number=${{ needs.info.outputs.build_number }} ${{ needs.info.outputs.update_defines }} --dart-define=POLDER_UPDATE_PUBLIC_KEY=${{ secrets.UPDATE_PUBLIC_KEY }}
@@ -607,20 +578,19 @@ jobs:
       - info
       - build-android
       - build-windows
-      - build-ios
-      - build-macos
+      - build-apple
       - build-linux
       - build-linux-flatpak
       - build-web
       - build-docker
     runs-on: ubuntu-latest
+    # GitHub reports a job that never got a Mac runner as cancelled; nightlies are published without it.
     if: >-
       !cancelled()
       && (needs.info.outputs.build_type == 'release' || needs.info.outputs.build_type == 'nightly')
       && needs.build-android.result == 'success'
       && needs.build-windows.result == 'success'
-      && needs.build-ios.result == 'success'
-      && needs.build-macos.result == 'success'
+      && (needs.build-apple.result == 'success' || (needs.build-apple.result == 'cancelled' && needs.info.outputs.build_type == 'nightly'))
       && needs.build-linux.result == 'success'
       && (needs.build-web.result == 'success' || !inputs.web)
       && (needs.build-docker.result == 'success' || !inputs.docker)
@@ -662,6 +632,7 @@ jobs:
         env:
           CHANGELOG_PATHS: ${{ inputs.changelog_paths }}
           DOCKER: ${{ inputs.docker }}
+          APPLE_RESULT: ${{ needs.build-apple.result }}
         run: |
           PREVIOUS_RELEASE=$(git tag --list "${TAG_PREFIX}*" --sort=-v:refname | grep -E "^${TAG_PREFIX}[0-9]+\.[0-9]+\.[0-9]+$" | grep -vx "$TAG" | head -1 || echo "")
           RANGE=${PREVIOUS_RELEASE:+$PREVIOUS_RELEASE..}HEAD
@@ -679,6 +650,11 @@ jobs:
           else
             IMAGE_TAG="$VERSION"
             : > changelog.md
+          fi
+
+          if [[ "$APPLE_RESULT" != "success" ]]; then
+            echo "**ℹ️ Note:** The macOS and iOS downloads are missing because no Mac build machine was available." >> changelog.md
+            echo >> changelog.md
           fi
 
           if [[ "$DOCKER" == "true" ]]; then
@@ -737,12 +713,15 @@ jobs:
         if: inputs.updates
         working-directory: release
         run: |
+          MACOS_ASSET="$ASSET_PREFIX-macOS-$VERSION.zip"
+          MACOS=()
+          if [[ -f "$MACOS_ASSET" ]]; then MACOS=("macos=$MACOS_ASSET"); fi
           ../scripts/update-manifest.sh \
             ${{ needs.info.outputs.channel }} \
             "$VERSION" \
             ${{ needs.info.outputs.build_number }} \
             "$TAG" \
-            "macos=$ASSET_PREFIX-macOS-$VERSION.zip" \
+            "${MACOS[@]}" \
             "windows=$ASSET_PREFIX-Windows-$VERSION-Setup.exe" \
             "linux=$ASSET_PREFIX-Linux-$VERSION.AppImage" \
             "android-arm64-v8a=$ASSET_PREFIX-Android-$VERSION-arm64-v8a.apk" \
@@ -774,7 +753,10 @@ jobs:
       - info
       - create-release
     runs-on: ubuntu-latest
-    if: inputs.play_store && (needs.info.outputs.build_type == 'release' || needs.info.outputs.build_type == 'nightly')
+    if: >-
+      !cancelled()
+      && needs.create-release.result == 'success'
+      && inputs.play_store
     steps:
       - name: Download Android artifacts
         uses: actions/download-artifact@v4

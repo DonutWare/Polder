@@ -9,10 +9,18 @@ on:
     paths:
       - client/apps/calendar/**
       - client/packages/**
+      - "!client/packages/polder_drive/**"
+      - "!client/packages/polder_notes/**"
+      - "!client/packages/polder_media/**"
+      - "!client/packages/media_viewer/**"
       - client/pubspec.yaml
       - client/pubspec.lock
       - client/.fvmrc
       - client/flatpak/**
+      - "!client/flatpak/org.knaapen.polder.notes*"
+      - "!client/flatpak/org.knaapen.polder.drive*"
+      - "!client/flatpak/org.knaapen.polder.yml"
+      - "!client/flatpak/org.knaapen.polder.metainfo.xml"
       - client/scripts/**
       - .github/workflows/build-app.yml
       - .github/workflows/build-calendar.yml
